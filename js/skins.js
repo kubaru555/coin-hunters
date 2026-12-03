@@ -136,7 +136,7 @@ for (const button of document.querySelectorAll('.skin-option')) {
   drawSkin[button.dataset.skin](art);
 
   button.addEventListener('click', () => {
-    if (button === selectedButton) return;
+    if (game.stage !== 'ready' || game.paused || button === selectedButton) return;
     selectedButton.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     selectedButton = button;

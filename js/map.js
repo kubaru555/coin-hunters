@@ -86,129 +86,60 @@ function drawFossil(art, x, y) {
   art.restore();
 }
 
-function drawCabin(art) {
-  const { x, y, w, h, wall, doorWidth } = cabin;
-  art.fillStyle = '#8f7553';
-  art.fillRect(x + 4, y + 6, w, h);
-  art.fillStyle = '#b58355';
-  art.fillRect(x, y, w, h);
-  for (let row = y + wall; row < frontY; row += 9) {
-    art.fillStyle = '#966742';
-    art.fillRect(x + wall, row, w - 2 * wall, 1);
+function drawBuilding(art,b,roof=false) {
+  const {x,y,w,h}=b;
+  art.fillStyle=b.desert?'#e4c28a':'#aa754a';
+  art.fillRect(x,y,w,h);
+  art.fillStyle=b.desert?'#96754e':'#583d31';
+  for(const wall of b.walls) art.fillRect(wall.x,wall.y,wall.w,wall.h);
+  art.fillStyle='#ffe2a1'; art.fillRect(x+58,y+h-5,48,8);
+  if(roof) {
+    art.fillStyle=b.desert?'#b16e45':'#875343';
+    art.fillRect(x-5,y-6,w+10,h-6);
+    art.strokeStyle=b.desert?'#e0ab72':'#c28659'; art.lineWidth=3;
+    for(let i=12;i<h-8;i+=14) { art.beginPath();art.moveTo(x,y+i);art.lineTo(x+w,y+i);art.stroke(); }
+    art.fillStyle='#fff0c4'; art.font='bold 13px system-ui';art.textAlign='center';
+    art.fillText(b.desert?'DOMEK':'SKLEP',x+w/2,y+50);
   }
-  art.fillStyle = '#67503a';
-  art.fillRect(x + 21, y + 22, 37, 13);
-  art.fillRect(x + w - 52, y + 22, 31, 13);
-  art.fillStyle = '#677c55';
-  art.fillRect(x + 59, y + 39, 46, 30);
-  art.strokeStyle = '#9a9b6b';
-  art.lineWidth = 2;
-  art.strokeRect(x + 63, y + 43, 38, 22);
-  for (const { x, y, w, h } of cabinWalls) {
-    art.fillStyle = '#583d31';
-    art.fillRect(x, y, w, h);
-    art.fillStyle = '#aa754a';
-    art.fillRect(x + 2, y + 2, w - 4, h - 5);
-  }
-  art.fillStyle = '#e1b878';
-  art.fillRect(doorX, y + h - 3, doorWidth, 7);
-  drawOval(art, doorX - 6, frontY + 6, 3, 3, '#ffdc89');
-  drawOval(art, doorX + doorWidth + 6, frontY + 6, 3, 3, '#ffdc89');
 }
-
-function createCabinRoof() {
-  const roof = document.createElement('canvas');
-  roof.width = cabin.w + 12;
-  roof.height = cabin.h;
-  const art = roof.getContext('2d');
-  art.strokeStyle = '#342d29';
-  art.lineWidth = 3;
-  art.lineJoin = 'round';
-  drawShape(art, 'M3 4 L88 1 L173 4 L169 95 L7 95 Z', '#765044');
-  drawShape(art, 'M5 6 L88 3 L88 87 L9 88 Z', '#a76b4c', false);
-  drawShape(art, 'M88 3 L171 6 L167 88 L88 87 Z', '#875343', false);
-  art.strokeStyle = '#70483a';
-  art.lineWidth = 2;
-  for (let i = 0; i < 6; i++) {
-    const edgeY = 21 + 12 * i;
-    const ridgeY = 14 + 12 * i;
-    art.beginPath();
-    art.moveTo(9, edgeY);
-    art.lineTo(88, ridgeY);
-    art.lineTo(168, edgeY);
-    art.stroke();
+function createMap(id) {
+  const w=worlds[id],map=document.createElement('canvas');map.width=w.width;map.height=w.height;
+  const art=map.getContext('2d'); art.lineCap='round';art.lineJoin='round';
+  if(id==='sky') {
+    art.fillStyle='#8ccce5';art.fillRect(0,0,w.width,w.height);
+    for(let x=0;x<700;x+=80) for(const y of [20,355]) drawOval(art,x,y,66,29,'#eefaff');
+    art.fillStyle='#edf8ef';art.fillRect(32,32,576,320);
+    for(let i=0;i<20;i++) drawOval(art,40+(i*103)%550,40+(i*67)%300,24,8,'#d7e9ef');
+    return map;
   }
-  art.fillStyle = '#c28659';
-  art.fillRect(85, 4, 6, 84);
-  art.fillStyle = '#513c35';
-  art.fillRect(118, 39, 15, 18);
-  art.fillStyle = '#ad826a';
-  art.fillRect(117, 36, 17, 6);
-  return roof;
-}
-
-function createMap() {
-  const map = document.createElement('canvas');
-  map.width = worldWidth;
-  map.height = worldHeight;
-  const art = map.getContext('2d');
-  art.lineCap = 'round';
-  art.lineJoin = 'round';
-  art.strokeStyle = '#354138';
-  art.lineWidth = 2;
-
-  const ground = art.createLinearGradient(0, 0, worldWidth, worldHeight);
-  ground.addColorStop(0, '#355d3e');
-  ground.addColorStop(0.5, '#476a42');
-  ground.addColorStop(1, '#31563a');
-  art.fillStyle = ground;
-  art.fillRect(0, 0, worldWidth, worldHeight);
-
-  // Stałe ziarno daje ten sam układ trawy i żwiru przy każdym otwarciu gry.
-  let seed = 7123;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 2 ** 32;
+  const random=seededRandom(9123);
+  for(const b of biomes) {
+    art.fillStyle=b.color;art.fillRect(b.x,b.y,b.w,b.h);
+    for(let i=0;i<650;i++) drawOval(art,b.x+random()*b.w,b.y+random()*b.h,2+random()*4,1,b.id==='winter'?'#f6ffff':b.id==='desert'?'#c9a264':'#578355');
+    art.fillStyle=b.id==='winter'?'#b7d5da':b.id==='desert'?'#edcf92':'#aa996b';
+    for(const y of [384,768,1100]) if(y>=b.y && y<=b.y+b.h) art.fillRect(b.x,Math.max(b.y,y-32),b.w,Math.min(64,b.y+b.h-Math.max(b.y,y-32)));
+    for(const x of [640,960,1440]) if(x>=b.x && x<=b.x+b.w) art.fillRect(Math.max(b.x,x-32),b.y,Math.min(64,b.x+b.w-Math.max(b.x,x-32)),b.h);
   }
-  for (let i = 0; i < 1150; i++) {
-    const x = random() * worldWidth;
-    const y = random() * worldHeight;
-    drawOval(art, x, y, 2 + random() * 7, 1 + random() * 2, i % 2 ? '#537348' : '#2d573b');
+  for(const d of decorations) {
+    const b=biomeAt(d.x,d.y);
+    art.strokeStyle=b.id==='winter'?'#8faaa9':'#8c704a';art.lineWidth=2;
+    if(d.stick) {art.beginPath();art.moveTo(d.x-5,d.y+3);art.lineTo(d.x+6,d.y-3);art.lineTo(d.x+2,d.y-6);art.stroke();}
+    else drawOval(art,d.x,d.y,4,2,b.id==='winter'?'#ffffff':b.id==='desert'?'#bb9a5c':'#80a35a');
   }
-
-  const trails = new Path2D('M-65 384 C280 368 440 397 650 384 S1060 367 1345 385 M650 384 V229 Q650 204 676 204 H934 Q960 204 960 179 V154 M650 384 V560 Q650 589 680 589 H1000');
-  drawOval(art, 1000, 585, 116, 73, '#6e7850');
-  art.strokeStyle = '#6e7850';
-  art.lineWidth = 116;
-  art.stroke(trails);
-  drawOval(art, 1000, 585, 109, 66, '#a99163');
-  art.strokeStyle = '#a99163';
-  art.lineWidth = 100;
-  art.stroke(trails);
-  drawOval(art, 1000, 585, 101, 59, '#bd9f70');
-  art.strokeStyle = '#bd9f70';
-  art.lineWidth = 87;
-  art.stroke(trails);
-  for (let i = 0; i < 1200; i++) {
-    const x = random() * worldWidth;
-    const y = random() * worldHeight;
-    if (art.isPointInStroke(trails, x, y) || Math.hypot((x - 1000) / 99, (y - 585) / 56) < 1) {
-      drawOval(art, x, y, 1 + random() * 3, 1, i % 2 ? '#ceb181' : '#a88d64');
-    }
+  for(const t of thickets) {
+    const b=biomeAt(t.x,t.y);
+    if(b.id==='desert') {art.fillStyle='#54805c';art.fillRect(t.x+10,t.y-10,9,30);art.fillRect(t.x,t.y,28,7);}
+    else if(b.id==='winter') drawOval(art,t.x+14,t.y+10,18,12,'#f8ffff');
+    else drawThicket(art,t);
   }
-
-  for (const thicket of thickets) drawThicket(art, thicket);
-  for (const [x, y, radius] of trees) drawTree(art, x, y, radius);
-  for (const [x, y, length] of [[34, 222, 74], [204, 211, 62], [480, 256, 75], [759, 265, 73], [1197, 261, 62], [211, 511, 74], [850, 478, 71], [1107, 57, 61]]) {
-    drawVine(art, x, y - 23, length);
+  for(const [x,y,r] of trees) {
+    const b=biomeAt(x,y);
+    if(b.id==='desert') {art.fillStyle='#6b8c5a';art.fillRect(x-7,y-28,14,40);drawOval(art,x,y-28,9,9,'#739b61');}
+    else if(b.id==='winter') {drawShape(art,`M${x} ${y-r*1.6} L${x-r} ${y+4} L${x+r} ${y+4} Z`,'#518879');drawShape(art,`M${x} ${y-r*1.6} L${x-r*.7} ${y-r*.4} L${x+r*.7} ${y-r*.4} Z`,'#f5ffff');}
+    else {drawTree(art,x,y,b.id==='jungle'?r*1.2:r);if(b.id==='jungle') drawVine(art,x+12,y-r,40);}
   }
-  art.strokeStyle = '#354138';
-  art.lineWidth = 2;
-  for (const rock of rocks) drawRock(art, rock);
-  drawFossil(art, 1001, 577);
-  drawCabin(art);
+  for(const r of rocks) drawRock(art,r);
+  for(const b of buildings) drawBuilding(art,b);
   return map;
 }
-
-const map = createMap();
-const cabinRoof = createCabinRoof();
+const maps={earth:createMap('earth'),sky:createMap('sky')};

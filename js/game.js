@@ -22,7 +22,7 @@ function drawPlayer() {
 }
 
 function drawCabinGuide(camera) {
-  if (game.stage !== 'break') return;
+  if (game.stage !== 'break' || game.world !== 'earth') return;
   const target = { x: cabin.x + cabin.w / 2, y: cabin.y + cabin.h + 24 };
   const x = Math.max(28, Math.min(board.width - 28, target.x - camera.x));
   const y = Math.max(28, Math.min(board.height - 28, target.y - camera.y));
@@ -53,10 +53,11 @@ function narysujMape() {
   const center = playerCenter();
   const camera = cameraPosition();
   context.clearRect(0, 0, board.width, board.height);
-  context.drawImage(map, camera.x, camera.y, board.width, board.height, 0, 0, board.width, board.height);
+  context.drawImage(maps[game.world], camera.x, camera.y, board.width, board.height, 0, 0, board.width, board.height);
   context.save();
   context.translate(-camera.x, -camera.y);
-  for (const coin of coins) if (!coin.flight) drawCoin(coin);
+  drawInteractions();
+  for (const coin of (game.world === 'earth' ? coins : [])) if (!coin.flight) drawCoin(coin);
   if (pressedKeys.has('e') && !game.paused && ['wave', 'break'].includes(game.stage)) {
     context.strokeStyle = '#ffe59380';
     context.lineWidth = 1;
@@ -64,16 +65,16 @@ function narysujMape() {
     context.arc(center.x, center.y, 48, 0, Math.PI * 2);
     context.stroke();
   }
-  const actors = [...zombies.map(zombie => ({ y: zombie.y + zombie.size, zombie })),
+  const actors = [...activeWorld().animals.map(animal => ({y:animal.y+24, animal})), ...(game.world === 'earth' ? zombies : []).map(zombie => ({ y: zombie.y + zombie.size, zombie })),
     { y: player.y + playerSize, zombie: null }].sort((a, b) => a.y - b.y);
-  for (const actor of actors) actor.zombie ? drawZombie(actor.zombie) : drawPlayer();
-  for (const bullet of bullets) drawBullet(bullet);
-  if (!isInsideCabin(center.x, center.y)) context.drawImage(cabinRoof, cabin.x - 6, cabin.y);
+  for (const actor of actors) actor.animal ? drawAnimal(actor.animal) : actor.zombie ? drawZombie(actor.zombie) : drawPlayer();
+  if (game.world === 'earth') for (const bullet of bullets) drawBullet(bullet);
+  if (game.world === 'earth') for (const b of buildings) if (!insideBuilding(b,center.x,center.y)) drawBuilding(context,b,true);
   // Lot do pyska i +1 są zawsze czytelne nad postacią.
-  for (const coin of coins) if (coin.flight) drawCoin(coin);
+  for (const coin of (game.world === 'earth' ? coins : [])) if (coin.flight) drawCoin(coin);
   context.font = 'bold 18px system-ui';
   context.textAlign = 'center';
-  for (const text of floatingTexts) {
+  for (const text of (game.world === 'earth' ? floatingTexts : [])) {
     context.globalAlpha = Math.min(1, text.life * 3);
     context.strokeStyle = '#17222c';
     context.lineWidth = 3;
@@ -83,23 +84,26 @@ function narysujMape() {
   }
   context.restore();
   drawCabinGuide(camera);
+  drawInteractionHint(camera);
 }
 
 function updateGame(seconds) {
   if (game.paused) return;
   if (game.stage === 'won' || game.stage === 'lost') {
-    updateLoot(seconds, false);
+    if (game.world === 'earth') updateLoot(seconds, false);
     return;
   }
   if (!['wave', 'break'].includes(game.stage)) return;
   game.elapsed += seconds;
-  game.invulnerable = Math.max(0, game.invulnerable - seconds);
+  if (game.world === 'earth') game.invulnerable = Math.max(0, game.invulnerable - seconds);
   przesunPostac(seconds);
   if (pointer.aiming) {
     const camera = cameraPosition();
     const center = playerCenter();
     player.angle = Math.atan2(pointer.y + camera.y - center.y, pointer.x + camera.x - center.x);
   }
+  updateWildlife(seconds);
+  if (game.world === 'sky') return;
   if (game.stage === 'wave') {
     updateZombies(seconds);
     if (game.stage === 'lost') return;

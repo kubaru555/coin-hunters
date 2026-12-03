@@ -139,3 +139,27 @@ kbd {
   border-radius: 0.25rem;
   text-align: center;
 }
+
+/* Wybór mieści się na ekranie startowym; podczas gry jest ukryty. */
+.game-overlay { justify-content: flex-start; padding: 0.75rem; gap: 0.5rem; }
+.game-overlay p { margin: 0; font-size: 0.75rem; }
+.game-overlay .skins { margin: 0; width: 100%; }
+.game-overlay .skin-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.game-overlay .skin-option { font-size: 0.68rem; padding: 0.3rem; gap: 0.15rem; }
+.game-overlay .skin-option canvas { width: 2.5rem; }
+.game-overlay #main-action { flex-shrink: 0; margin-bottom: 0.5rem; }
+@media (max-width: 480px) {
+  main { padding: 0.5rem; }
+  .game-overlay .skin-option canvas { width: 1.65rem; }
+  .game-overlay .skin-option { font-size: 0.6rem; }
+  .game-overlay h2 { font-size: 0.9rem; margin: 0; }
+  .game-overlay p { font-size: 0.6rem; }
+  .game-overlay { gap: 0.25rem; padding: 0.35rem; }
+  .game-overlay #main-action { padding: 0.35rem 0.6rem; font-size: 0.75rem; }
+  #hud { font-size: 0.72rem; }
+}
+
+.game-board[data-selecting="true"] #board { display: none; }
+.game-board[data-selecting="true"] .game-overlay { position: relative; overflow: visible; border: 2px solid #54706a; padding: 1rem; }
+.game-board[data-selecting="true"] .skin-option canvas { width: 3rem; }
+.game-board[data-selecting="true"] .skin-option { font-size: 0.75rem; }

@@ -7,9 +7,17 @@ function pozycjaPoRuchu(axis, distance, entity = player) {
   const start = entity[axis];
   const side = entity[otherAxis];
   let end = Math.max(0, Math.min(start + distance, limit));
+  const sweepStart = Math.min(start, end);
+  const sweepEnd = Math.max(start, end) + entity.size;
+  const nearby = nearbyObstacles(
+    horizontal ? sweepStart : side,
+    horizontal ? side : sweepStart,
+    horizontal ? sweepEnd : side + entity.size,
+    horizontal ? side + entity.size : sweepEnd,
+  );
 
   // Zatrzymaj gracza na najbliższej krawędzi przeszkody na tej osi.
-  for (const obstacle of obstacles) {
+  for (const obstacle of nearby) {
     if (side + entity.size <= obstacle[otherAxis] || side >= obstacle[otherAxis] + obstacle[otherSize]) continue;
     const near = obstacle[axis] - entity.size;
     const far = obstacle[axis] + obstacle[size];

@@ -10,7 +10,9 @@ window.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   if ((Object.hasOwn(directions, key) || key === 'e') && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
+    const fresh = !pressedKeys.has(key) && !event.repeat;
     pressedKeys.add(key);
+    if (key === 'e' && fresh) interact();
   }
 });
 

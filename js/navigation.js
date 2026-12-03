@@ -6,7 +6,7 @@ function overlaps(a, b) {
 
 function canStand(x, y, size = playerSize) {
   return x >= 0 && y >= 0 && x + size <= worldWidth && y + size <= worldHeight
-    && !obstacles.some(obstacle => overlaps({ x, y, w: size, h: size }, obstacle));
+    && !nearbyObstacles(x,y,x+size,y+size).some(obstacle => overlaps({ x, y, w: size, h: size }, obstacle));
 }
 
 // Parametr pierwszego trafienia na odcinku, także przy szybkim pocisku.
@@ -32,11 +32,14 @@ function segmentHit(x1, y1, x2, y2, rect, padding = 0) {
 
 function clearRoute(x1, y1, x2, y2) {
   // Stykanie się bokiem ze ścianą jest dozwolone, tak jak w kolizjach ruchu.
-  return !obstacles.some(obstacle => segmentHit(x1, y1, x2, y2, obstacle, playerSize / 2 - 0.001) !== Infinity);
+  return !nearbyObstacles(x1,y1,x2,y2,playerSize/2).some(obstacle => segmentHit(x1, y1, x2, y2, obstacle, playerSize / 2 - 0.001) !== Infinity);
 }
 
 // Jedno pole odległości do gracza obsługuje wszystkie zombie. Siatka powstaje raz.
 const navigation = { step: 16, nodes: [], distances: [], cooldown: 0, target: -1 };
+// Niebo nie ma przeciwników wymagających siatki nawigacji.
+worlds.earth.navigation = navigation;
+worlds.sky.navigation = null;
 const gridColumns = worldWidth / navigation.step;
 const gridRows = worldHeight / navigation.step;
 for (let row = 0; row < gridRows; row++) {

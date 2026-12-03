@@ -1,47 +1,64 @@
-// Położenia obiektów na mapie są podane w pikselach świata.
-const trees = [ // x, y i promień korony
-  [28, 82, 43], [110, 45, 48], [191, 102, 42], [270, 70, 46], [348, 113, 35],
-  [418, 58, 44], [501, 122, 48], [579, 56, 39], [706, 84, 46], [807, 116, 40],
-  [1107, 58, 47], [1190, 116, 49], [1252, 44, 37],
-  [42, 228, 46], [130, 264, 36], [207, 215, 48], [307, 270, 45], [384, 223, 39],
-  [478, 269, 48], [542, 208, 41], [754, 284, 43], [841, 251, 36],
-  [1009, 275, 46], [1106, 233, 45], [1217, 273, 48],
-  [48, 509, 48], [138, 470, 40], [212, 531, 47], [306, 478, 41], [390, 540, 46],
-  [476, 480, 44], [543, 532, 39], [766, 474, 39], [850, 505, 47],
-  [955, 487, 38], [1066, 470, 42], [1166, 507, 48], [1260, 470, 41],
-  [32, 698, 44], [119, 656, 47], [213, 728, 43], [309, 660, 49], [400, 720, 44],
-  [481, 663, 38], [575, 730, 48], [724, 697, 45], [813, 735, 42],
-  [907, 708, 46], [1024, 730, 47], [1120, 680, 40], [1240, 711, 48],
+// Stałe ziarno daje odtwarzalny teren.
+function seededRandom(seed) {
+  return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+}
+const biomes = [
+  { id:'forest', name:'Las', x:0, y:0, w:960, h:768, color:'#476a42', species:['sarna','królik','wilk'] },
+  { id:'winter', name:'Zima', x:960, y:0, w:960, h:768, color:'#d9e9ea', species:['pingwin','lis polarny','niedźwiedź polarny'] },
+  { id:'jungle', name:'Dżungla', x:0, y:768, w:960, h:768, color:'#285d49', species:['małpa','papuga','jaguar'] },
+  { id:'desert', name:'Pustynia', x:960, y:768, w:960, h:768, color:'#ddbc7c', species:['wielbłąd','jaszczurka','skorpion'] },
 ];
-const thickets = [
-  { x: 0, y: 294, w: 152, h: 32 }, { x: 197, y: 293, w: 200, h: 32 },
-  { x: 433, y: 291, w: 140, h: 34 }, { x: 550, y: 165, w: 34, h: 125 },
-  { x: 714, y: 298, w: 180, h: 28 }, { x: 943, y: 297, w: 155, h: 28 },
-  { x: 1130, y: 293, w: 150, h: 30 }, { x: 1057, y: 149, w: 83, h: 32 },
-  { x: 0, y: 443, w: 110, h: 32 }, { x: 153, y: 443, w: 162, h: 34 },
-  { x: 355, y: 443, w: 215, h: 33 }, { x: 551, y: 484, w: 32, h: 137 },
-  { x: 712, y: 442, w: 141, h: 32 }, { x: 905, y: 443, w: 117, h: 29 },
-  { x: 1060, y: 443, w: 220, h: 29 }, { x: 737, y: 657, w: 144, h: 28 },
-  { x: 1115, y: 590, w: 34, h: 110 }, { x: 959, y: 676, w: 144, h: 28 },
-];
-const rocks = [
-  { x: 114, y: 399, w: 21, h: 14 }, { x: 355, y: 347, w: 25, h: 16 },
-  { x: 525, y: 410, w: 26, h: 18 }, { x: 682, y: 462, w: 20, h: 22 },
-  { x: 708, y: 246, w: 26, h: 16 }, { x: 868, y: 403, w: 32, h: 17 },
-  { x: 1094, y: 343, w: 29, h: 20 }, { x: 1230, y: 402, w: 24, h: 21 },
-  { x: 838, y: 619, w: 27, h: 20 }, { x: 1086, y: 620, w: 25, h: 20 },
-  { x: 42, y: 574, w: 36, h: 23 }, { x: 455, y: 188, w: 34, h: 22 },
-  { x: 1172, y: 557, w: 40, h: 28 }, { x: 795, y: 164, w: 26, h: 16 },
-];
-const cabin = { x: 878, y: 58, w: 164, h: 104, wall: 12, doorWidth: 48 };
-const doorX = cabin.x + (cabin.w - cabin.doorWidth) / 2;
-const frontY = cabin.y + cabin.h - cabin.wall;
-const cabinWalls = [
-  { x: cabin.x, y: cabin.y, w: cabin.w, h: cabin.wall },
-  { x: cabin.x, y: cabin.y + cabin.wall, w: cabin.wall, h: cabin.h - cabin.wall },
-  { x: cabin.x + cabin.w - cabin.wall, y: cabin.y + cabin.wall, w: cabin.wall, h: cabin.h - cabin.wall },
-  { x: cabin.x + cabin.wall, y: frontY, w: doorX - cabin.x - cabin.wall, h: cabin.wall },
-  { x: doorX + cabin.doorWidth, y: frontY, w: doorX - cabin.x - cabin.wall, h: cabin.wall },
-];
-const trunks = trees.map(([x, y]) => ({ x: x - 8, y: y - 9, w: 16, h: 18 }));
-const obstacles = [...thickets, ...rocks, ...trunks, ...cabinWalls];
+function biomeAt(x,y) { return biomes.find(b=>x>=b.x && x<b.x+b.w && y>=b.y && y<b.y+b.h); }
+function building(x,y,desert=false) {
+  const b={x,y,w:164,h:104,wall:12,doorWidth:48,desert};
+  b.walls=[{x,y,w:164,h:12},{x,y:y+12,w:12,h:92},{x:x+152,y:y+12,w:12,h:92},
+    {x:x+12,y:y+92,w:46,h:12},{x:x+106,y:y+92,w:46,h:12}];
+  return b;
+}
+const cabin=building(718,58);
+const houses=[1120,1440,1760].flatMap(x=>[building(x-82,860,true),building(x-82,1220,true)]);
+const buildings=[cabin,...houses];
+function insideBuilding(b,x,y) { return x>b.x+12 && x<b.x+b.w-12 && y>b.y+12 && y<b.y+b.h; }
+const trees=[], thickets=[], rocks=[{x:355,y:347,w:25,h:16}], decorations=[];
+const terrainRandom=seededRandom(7123);
+function reserved(x,y) {
+  return Math.abs(y-384)<65 || Math.abs(y-768)<55 || Math.abs(y-1100)<65
+    || Math.abs(x-640)<55 || Math.abs(x-960)<55 || Math.abs(x-1440)<55
+    || buildings.some(b=>x>b.x-55 && x<b.x+b.w+55 && y>b.y-55 && y<b.y+b.h+85)
+    || Math.hypot(x-160,y-384)<85 || Math.hypot(x-650,y-200)<70;
+}
+for(const b of biomes) {
+  for(let i=0;i<95;i++) {
+    const x=b.x+40+terrainRandom()*880,y=b.y+45+terrainRandom()*675;
+    if(reserved(x,y)) continue;
+    if(i%4===0) rocks.push({x,y,w:22+terrainRandom()*14,h:18+terrainRandom()*8});
+    else if(i%4===1) thickets.push({x,y,w:28,h:20});
+    else trees.push([x,y,25+terrainRandom()*12]);
+  }
+  for(let i=0;i<140;i++) decorations.push({x:b.x+terrainRandom()*960,y:b.y+terrainRandom()*768,stick:i%3===0});
+}
+let obstacles=[...rocks,...thickets,...trees.map(([x,y])=>({x:x-8,y:y-9,w:16,h:18})),...buildings.flatMap(b=>b.walls)];
+const worlds={
+  earth:{width:1920,height:1536,obstacles,animals:[],chests:[],portal:{x:650,y:200},spawn:{x:680,y:210}},
+  sky:{width:640,height:384,obstacles:[{x:0,y:0,w:640,h:32},{x:0,y:352,w:640,h:32},{x:0,y:32,w:32,h:320},{x:608,y:32,w:32,h:320}],animals:[],chests:[],portal:{x:120,y:192},spawn:{x:154,y:178}},
+};
+function activeWorld() { return worlds[game.world]; }
+function activateWorld(id) {
+  game.world=id; const w=activeWorld();
+  worldWidth=w.width; worldHeight=w.height; obstacles=w.obstacles;
+}
+// Indeks przestrzenny ogranicza sprawdzanie kolizji do najbliższych przeszkód.
+for (const w of Object.values(worlds)) {
+  w.buckets = new Map();
+  for(const o of w.obstacles) for(let y=Math.floor(o.y/128);y<=Math.floor((o.y+o.h)/128);y++)
+    for(let x=Math.floor(o.x/128);x<=Math.floor((o.x+o.w)/128);x++) {
+      const key=x+','+y;if(!w.buckets.has(key)) w.buckets.set(key,[]);w.buckets.get(key).push(o);
+    }
+}
+function nearbyObstacles(x1,y1,x2=x1,y2=y1,padding=0) {
+  const found=new Set(),w=activeWorld();
+  for(let y=Math.floor((Math.min(y1,y2)-padding)/128);y<=Math.floor((Math.max(y1,y2)+padding)/128);y++)
+    for(let x=Math.floor((Math.min(x1,x2)-padding)/128);x<=Math.floor((Math.max(x1,x2)+padding)/128);x++)
+      for(const o of w.buckets.get(x+','+y)||[]) found.add(o);
+  return [...found];
+}

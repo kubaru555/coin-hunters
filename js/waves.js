@@ -12,6 +12,9 @@ let lastShop = '';
 let lastOverlay = '';
 
 function resetGame() {
+  activateWorld('earth');
+  resetChests();
+  resetWildlife();
   Object.assign(game, { stage: 'ready', paused: false, wave: 0, health: 5, coins: 0,
     weapon: 0, owned: new Set([0]), invulnerable: 0, shotCooldown: 0,
     pickupCooldown: 0, elapsed: 0 });
@@ -23,11 +26,12 @@ function resetGame() {
   pointer.aiming = false;
   navigation.target = -1;
   navigation.cooldown = 0;
+  statusMessage.textContent = 'Wybierz zwierzaka i rozpocznij grę.';
   updateInterface();
 }
 
 function startWave() {
-  if (game.paused || (game.stage !== 'ready' && game.stage !== 'break')) return;
+  if (game.world !== 'earth' || game.paused || (game.stage !== 'ready' && game.stage !== 'break')) return;
   game.wave++;
   game.stage = 'wave';
   bullets.length = 0;
@@ -54,7 +58,7 @@ function completeWave() {
     finishGame('won');
   } else {
     game.stage = 'break';
-    statusMessage.textContent = 'Fala pokonana! +1 serce (maks. 5). Zbierz monety klawiszem E i wróć do chatki na północnym wschodzie. Drogę wskazuje strzałka.';
+    statusMessage.textContent = 'Fala pokonana! +1 serce (maks. 5). Zbierz monety klawiszem E i wróć do chatki w lesie. Drogę wskazuje strzałka.';
     updateInterface();
   }
 }
@@ -72,11 +76,15 @@ function buyWeapon(index) {
 }
 
 function updateInterface() {
-  const hudText = `${'♥'.repeat(game.health)}${'♡'.repeat(5 - game.health)} | Monety: ${game.coins} | ${weapons[game.weapon].name} | Fala ${game.wave}/5 | Zombie: ${zombies.length}`;
+  const location = game.world === 'sky' ? 'Niebo' : `Ziemia · ${biomeAt(playerCenter().x,playerCenter().y).name}`;
+  const hudText = `${location} | ${'♥'.repeat(game.health)}${'♡'.repeat(5 - game.health)} | Monety: ${game.coins} | ${weapons[game.weapon].name} | Fala ${game.wave}/5 | Zombie: ${zombies.length}`;
   if (hudText !== lastHud) {
     hud.textContent = hudText;
     lastHud = hudText;
   }
+  document.querySelector('.game-board').setAttribute('data-selecting', String(game.stage === 'ready'));
+  document.querySelector('.skins').hidden = game.stage !== 'ready';
+  for (const button of document.querySelectorAll('.skin-option')) button.disabled = game.stage !== 'ready';
   const center = playerCenter();
   const showShop = game.stage === 'break' && !game.paused && isInsideCabin(center.x, center.y);
   shop.hidden = !showShop;
@@ -106,7 +114,7 @@ function updateInterface() {
   overlay.hidden = !['paused', 'ready', 'won', 'lost'].includes(overlayKey);
   if (overlayKey !== lastOverlay) {
     const content = {
-      ready: ['Obroń park przed zombie!', 'Przetrwaj 5 fal. WASD lub strzałki: ruch. Mysz: celowanie. Przytrzymaj lewy przycisk: strzał. Przytrzymaj E przy monetach: zbieranie pyskiem. Między falami odwiedź sklep w chatce.', 'Rozpocznij grę'],
+      ready: ['Obroń park przed zombie!', 'Odkryj cztery biomy i przetrwaj 5 fal. E: skrzynie i portal do nieba; przytrzymaj przy monetach. Wybierz postać na całą rozgrywkę.', 'Rozpocznij grę'],
       paused: ['Gra wstrzymana', 'Twoja rozgrywka czeka. Wznów, gdy będziesz gotowy.', 'Wznów grę'],
       won: ['Park uratowany!', `Pokonano wszystkie 5 fal. Pozostałe serca: ${game.health}/5. Zagraj ponownie innym zwierzakiem!`, 'Zagraj ponownie'],
       lost: ['Zombie wygrały tę rundę', `Dotarłeś do fali ${game.wave}/5. Nowa gra zaczyna się z pięcioma sercami i miotaczem groszku.`, 'Spróbuj ponownie'],
@@ -125,7 +133,7 @@ mainAction.addEventListener('click', () => {
     releaseControls();
   } else {
     if (game.stage === 'won' || game.stage === 'lost') resetGame();
-    startWave();
+    else startWave();
   }
   mainAction.blur();
   updateInterface();

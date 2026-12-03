@@ -2,7 +2,7 @@
 
 ## Rozszerzenie: obrona parku przed zombie
 
-Obecna wersja zawiera pięć fal zombie, sześć obrotowych skinów (w tym pingwina i cocker spaniela „Portos król” w koronie), strzelanie,
+Obecna wersja zawiera pięć fal zombie, cztery biomy i sześć obrotowych skinów (w tym pingwina i cocker spaniela „Portos król” w koronie), strzelanie,
 zbieranie monet pyskiem i sklep w istniejącej chatce. Otwórz `index.html`
 w przeglądarce i kliknij **Rozpocznij grę** — instalacja pakietów nie jest potrzebna.
 
@@ -12,8 +12,8 @@ w przeglądarce i kliknij **Rozpocznij grę** — instalacja pakietów nie jest 
 - **Pauza:** przycisk nad planszą. Przełączenie okna lub karty też wstrzymuje grę; wróć przyciskiem **Wznów grę**.
 
 Każdy zombie zostawia jedną monetę. Masz pięć serc, a po fali odzyskujesz jedno
-(maksymalnie pięć). W przerwie zbierz łupy i wróć do chatki na północnym wschodzie
-mapy — wskazuje ją strzałka **SKLEP**. Wejdź przez drzwi od południa; sklep pojawi
+(maksymalnie pięć). W przerwie zbierz łupy i wróć do chatki w lesie
+na północnym zachodzie mapy — wskazuje ją strzałka **SKLEP**. Wejdź przez drzwi od południa; sklep pojawi
 się pod planszą. Kup broń lub rozpocznij kolejną falę bez zakupu.
 
 | Broń | Cena | Obrażenia |
@@ -26,6 +26,41 @@ Fale mają kolejno 6, 8, 10, 12 i 14 zombie o 3–7 punktach życia i prędkośc
 45–65 pikseli na sekundę. Zebranie wszystkich monet pozwala kupić pierwsze
 ulepszenie po fali 1, a złotą wyrzutnię po fali 3. Piąta fala kończy grę zwycięstwem.
 Przegrana i nowa gra zerują monety oraz zakupy. Postęp nie jest zapisywany.
+
+
+## Cztery biomy i niebo
+
+Ziemia ma **1920 × 1536 pikseli**, czyli trzykrotnie większą powierzchnię niż wcześniej.
+Las leży na północnym zachodzie, zima na północnym wschodzie, dżungla na południowym
+zachodzie, a pustynia na południowym wschodzie. HUD pokazuje aktualny region.
+Ścieżki łączą regiony; kamienie, pnie, krzaki i ściany blokują ruch oraz pociski,
+a drobne patyki i rośliny są ozdobami.
+
+Wybierz jedną z sześciu postaci na ekranie startowym, potem kliknij **Rozpocznij grę**.
+Wybór znika i jest zablokowany do końca rozgrywki, także podczas pauzy. Przycisk
+ponownej gry wraca najpierw do wyboru postaci.
+
+W każdym biomie wędruje siedem spokojnych zwierząt: po trzy osobniki dwóch gatunków
+i jeden dodatkowy zwierzak. Las: sarny, króliki i wilk; dżungla: małpy, papugi
+i jaguar; pustynia: wielbłądy, jaszczurki i skorpion; zima: pingwiny, lisy polarne
+i niedźwiedź polarny. Zwierzęta pozostają w swoim biomie, nie blokują gracza,
+nie walczą i nie dają monet.
+
+Na pustyni jest sześć domków. Wejdź drzwiami od południa — dach odsłoni wnętrze.
+Przy skrzyni **naciśnij E** (z odległości do 48 pikseli, bez ściany po drodze).
+Dokładnie trzy skrzynie są puste, pozostałe dają po 1–3 monety. Zawartość jest
+losowana raz na nową grę. Każdą skrzynię można otworzyć tylko raz.
+
+Portal przy sklepie w lesie prowadzi do małej wyspy w niebie. Stań blisko i
+**naciśnij E**. Działa podczas fal i przerw. Na wyspie są trzy ptaki i skrzynia
+z trzema monetami, dostępna raz na rozgrywkę. Portal powrotny prowadzi pod sklep.
+Podczas pobytu w niebie ziemskie zwierzęta, zombie, pociski i łupy czekają;
+po powrocie walka trwa dalej. Zdrowie, pieniądze i broń są wspólne.
+Przytrzymanie E nadal zbiera monety, ale skrzynie i portale wymagają nowego naciśnięcia.
+
+Dane światów i terenu są w `js/world.js`, zwierzęta w `js/animals.js`,
+a skrzynie i portale w `js/interactions.js`. Gra nadal działa bez instalacji,
+również przez otwarcie `index.html`. Postęp nie jest zapisywany po zamknięciu strony.
 
 Logika rozszerzenia znajduje się w `js/navigation.js` (geometria i drogi),
 `js/enemies.js`, `js/combat.js`, `js/loot.js` i `js/waves.js` (fale, sklep i interfejs).

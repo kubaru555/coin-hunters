@@ -79,11 +79,11 @@ test('every wave spawns its exact population in reachable, clear places away fro
 
 test('zombies navigate around obstacles and through the cabin door without crossing walls', () => {
   const app = loadGame();
-  for (const position of [[146, 370], [940, 90], [620, 600], [327, 347]]) {
+  for (const position of [[146, 370], [780, 90], [620, 600], [327, 347]]) {
     app.run(`resetGame(); player.x=${position[0]}; player.y=${position[1]}; spawnZombies(waveSettings[4]);
       game.stage='wave'; game.invulnerable=999;`);
     // Każdy przeciwnik ma dość czasu na dotarcie z dowolnej części mapy.
-    app.run(`for(let step=0; step<2400; step++) {
+    app.run(`for(let step=0; step<4000; step++) {
       updateZombies(0.05);
       if (!zombies.every(z=>canStand(z.x,z.y))) throw new Error('Zombie w przeszkodzie');
     }`);
@@ -209,7 +209,7 @@ test('five waves, collection and cabin purchases allow both upgrades before the 
     const before = app.value('game.coins');
     app.run('buyWeapon(1)');
     assert.equal(app.value('game.coins'), before, 'Brak zakupów poza chatką');
-    app.run('player.x=940;player.y=90;updateInterface()');
+    app.run('player.x=780;player.y=90;updateInterface()');
     assert.equal(app.elements.get('#shop').hidden, false);
     if (wave === 1) {
       app.run('buyWeapon(2)');
@@ -229,6 +229,93 @@ test('five waves, collection and cabin purchases allow both upgrades before the 
   assert.equal(app.value('game.stage'), 'won');
   assert.deepEqual(log, [[1, 0, 1], [2, 8, 1], [3, 4, 2], [4, 16, 2]]);
   app.elements.get('#main-action').listeners.click();
+  assert.equal(app.value('game.stage'), 'ready');
+  app.elements.get('#main-action').listeners.click();
   assert.equal(app.value('game.wave'), 1);
   assert.equal(app.value('game.coins'), 0);
+});
+
+test('threefold earth, all biomes, buildings and portal are reachable from the start', () => {
+  const app=loadGame();
+  assert.equal(app.value('worldWidth*worldHeight'),1280*768*3);
+  app.run('updateNavigation(0,true)');
+  assert.equal(app.value(`biomes.every(b=>navigation.nodes.some((n,i)=>n.x>b.x+30 && n.x<b.x+b.w-30 && n.y>b.y+30 && n.y<b.y+b.h-30 && navigation.distances[i]>=0))`),true);
+  assert.equal(app.value(`buildings.every(b=>{const i=nearestNode(b.x+82,b.y+60);return i>=0 && navigation.distances[i]>=0})`),true);
+  assert.equal(app.value('navigation.distances[nearestNode(650,200)]>=0'),true);
+  assert.equal(app.value('canStand(146,370)'),true);
+});
+
+test('wildlife has the requested species counts, wanders within biomes and pauses', () => {
+  const app=loadGame();
+  assert.equal(app.value('worlds.earth.animals.length'),28);
+  assert.equal(app.value('worlds.sky.animals.length'),3);
+  assert.equal(app.value('biomes.every(b=>b.species.every((s,i)=>worlds.earth.animals.filter(a=>a.species===s).length===(i===2?1:3)))'),true);
+  const before=app.value('worlds.earth.animals.map(a=>[a.x,a.y])');
+  app.run(`for(let i=0;i<1200;i++) updateWildlife(.05)`);
+  assert.notDeepEqual(app.value('worlds.earth.animals.map(a=>[a.x,a.y])'),before);
+  assert.equal(app.value('worlds.earth.animals.every(a=>canStand(a.x,a.y,24) && biomeAt(a.x,a.y)===a.region)'),true);
+  app.run('game.stage="wave";game.paused=true');
+  const snapshot=app.value('worlds.earth.animals');app.run('updateGame(5)');
+  assert.deepEqual(app.value('worlds.earth.animals'),snapshot);
+});
+
+test('chests assign exactly three empty houses, pay once, enforce range and walls, and reset', () => {
+  const app=loadGame();
+  assert.equal(app.value('worlds.earth.chests.filter(c=>c.reward===0).length'),3);
+  assert.equal(app.value('worlds.earth.chests.every(c=>c.reward>=0 && c.reward<=3)'),true);
+  app.run(`game.stage='break';const chest=worlds.earth.chests.find(c=>c.reward>0);
+    player.x=chest.x-14;player.y=chest.y-14;const reward=chest.reward;interact();interact();`);
+  assert.equal(app.value('game.coins===reward && chest.opened'),true);
+  app.run(`resetGame();game.stage='break';const first=worlds.earth.chests[0];
+    player.x=first.x-14;player.y=houses[0].y-28;interact();`);
+  assert.equal(app.value('first.opened'),false,'Wall blocks access even within 48px');
+  app.run('player.x=146;player.y=370;interact()');
+  assert.equal(app.value('worlds.earth.chests.some(c=>c.opened)'),false);
+  assert.equal(app.value('game.coins'),0);
+});
+
+test('portal freezes earth during waves, keeps purchases, limits sky and returns safely', () => {
+  const app=loadGame();
+  app.run(`startWave();game.coins=12;game.weapon=1;game.owned.add(1);
+    bullets.push({x:200,y:384,angle:0,damage:1,weapon:0,life:2});
+    coins.push({x:650,y:200,flight:{x:650,y:200,progress:.1}});
+    floatingTexts.push({x:650,y:200,life:.8});player.x=636;player.y=186;`);
+  const before=app.value('[zombies,bullets,coins,floatingTexts,worlds.earth.animals]');
+  app.run(`interact();for(let i=0;i<50;i++) updateGame(.05);`);
+  assert.equal(app.value('game.world'),'sky');
+  assert.deepEqual(app.value('[zombies,bullets,coins,floatingTexts,worlds.earth.animals]'),before);
+  assert.deepEqual(app.value('[game.coins,game.weapon,game.wave]'),[12,1,1]);
+  assert.equal(app.value('canStand(0,0)'),false);
+  assert.deepEqual(app.value('cameraPosition()'),{x:0,y:0});
+  app.run('startWave()');assert.equal(app.value('game.wave'),1);
+  app.run('player.x=456;player.y=166;interact();interact()');
+  assert.equal(app.value('game.coins'),15);
+  app.run('player.x=106;player.y=178;interact()');
+  assert.equal(app.value('game.world'),'earth');
+  assert.equal(app.value('canStand(player.x,player.y)'),true);
+  app.run('updateGame(.05)');assert.notDeepEqual(app.value('bullets'),before[1]);
+});
+
+test('E press is edge triggered for portals; holding E does not bounce between worlds', () => {
+  const app=loadGame();
+  app.run("game.stage='break';player.x=636;player.y=186");
+  const key={key:'e',repeat:false,preventDefault(){}};
+  app.window.listeners.keydown(key);
+  assert.equal(app.value('game.world'),'sky');
+  app.window.listeners.keydown({...key,repeat:true});
+  assert.equal(app.value('game.world'),'sky');
+  app.window.listeners.keyup(key);app.window.listeners.keydown(key);
+  assert.equal(app.value('game.world'),'earth');
+});
+
+test('character locks through play and pause, restart returns to selection; camera clamps', () => {
+  const app=loadGame();app.skins[1].listeners.click();app.run('startWave()');
+  app.skins[2].listeners.click();assert.equal(app.value('selectedButton.dataset.skin'),app.skins[1].dataset.skin);
+  app.run('pauseGame()');app.skins[3].listeners.click();
+  assert.equal(app.value('selectedButton.dataset.skin'),app.skins[1].dataset.skin);
+  app.run("game.paused=false;finishGame('won')");app.elements.get('#main-action').listeners.click();
+  assert.equal(app.value('game.stage'),'ready');app.skins[2].listeners.click();
+  assert.equal(app.value('selectedButton.dataset.skin'),app.skins[2].dataset.skin);
+  app.run('player.x=0;player.y=0');assert.deepEqual(app.value('cameraPosition()'),{x:0,y:0});
+  app.run('player.x=1892;player.y=1508');assert.deepEqual(app.value('cameraPosition()'),{x:1280,y:1152});
 });
