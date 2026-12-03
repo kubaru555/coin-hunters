@@ -4,6 +4,23 @@ function drawEyes(canvasContext, y) {
 }
 
 const drawSkin = {
+  penguin(art) {
+    // Pomarańczowe łapy, czarne skrzydła i biały brzuszek pingwina.
+    drawOval(art, 23, 58, 8, 4, '#ffb43b', true);
+    drawOval(art, 41, 58, 8, 4, '#ffb43b', true);
+    drawShape(art, 'M19 32 Q8 33 6 49 Q10 54 19 45 Z M45 32 Q56 33 58 49 Q54 54 45 45 Z', '#304452');
+    drawOval(art, 32, 42, 18, 18, '#304452', true);
+    drawOval(art, 32, 44, 12, 14, '#fff5df');
+    drawOval(art, 32, 24, 21, 21, '#304452', true);
+    // Dwa jasne policzki tworzą charakterystyczną maskę wokół oczu.
+    drawOval(art, 24, 28, 10, 13, '#fff5df');
+    drawOval(art, 40, 28, 10, 13, '#fff5df');
+    drawEyes(art, 26);
+    drawOval(art, 20, 34, 3.5, 2, '#efa49b');
+    drawOval(art, 44, 34, 3.5, 2, '#efa49b');
+    drawShape(art, 'M25 35 Q32 31 39 35 L32 43 Z', '#ffb43b');
+    drawShape(art, 'M28 37 L36 37', '#d17b28');
+  },
   wolf(art) {
     // Korpus i ogon.
     drawShape(art, 'M39 53 Q52 54 56 45 Q62 49 58 56 Q53 62 41 59 Z', '#78899a');
@@ -90,6 +107,7 @@ const skinMouths = {
   wolf: { x: 32, y: 44 }, duck: { x: 32, y: 43 },
   bear: { x: 32, y: 37 }, dinosaur: { x: 27, y: 43 },
   portos: { x: 32, y: 42 },
+  penguin: { x: 32, y: 40 },
 };
 
 function mouthPosition() {

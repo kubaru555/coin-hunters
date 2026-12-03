@@ -23,7 +23,9 @@ function loadGame() {
     };
   }
   const elements = new Map();
-  const skins = ['wolf', 'duck', 'bear', 'dinosaur', 'portos'].map(skin => ({ ...element(), dataset: { skin } }));
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const skins = [...html.matchAll(/data-skin="([^"]+)"/g)]
+    .map(([, skin]) => ({ ...element(), dataset: { skin } }));
   const document = {
     hidden: false, listeners: {},
     querySelector(selector) {
@@ -41,7 +43,6 @@ function loadGame() {
   math.random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32);
   const sandbox = vm.createContext({ document, window, Math: math,
     Path2D: class { constructor() { return new Proxy({}, { get: () => () => {} }); } }, requestAnimationFrame() {} });
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   for (const match of html.matchAll(/<script src="([^"]+)"/g)) {
     vm.runInContext(fs.readFileSync(path.join(root, match[1]), 'utf8'), sandbox, { filename: match[1] });
   }
