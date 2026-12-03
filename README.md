@@ -33,6 +33,8 @@ Przegrana i nowa gra zerują monety oraz zakupy. Postęp nie jest zapisywany.
 Ziemia ma **1920 × 1536 pikseli**, czyli trzykrotnie większą powierzchnię niż wcześniej.
 Las leży na północnym zachodzie, zima na północnym wschodzie, dżungla na południowym
 zachodzie, a pustynia na południowym wschodzie. HUD pokazuje aktualny region.
+Plansza ma 960 × 512 pikseli i pokazuje dwa razy większy obszar mapy niż wcześniej.
+Na mniejszych ekranach dopasowuje się do szerokości okna.
 Ścieżki łączą regiony; kamienie, pnie, krzaki i ściany blokują ruch oraz pociski,
 a drobne patyki i rośliny są ozdobami.
 

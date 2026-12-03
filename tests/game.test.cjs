@@ -24,13 +24,18 @@ function loadGame() {
   }
   const elements = new Map();
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const [, boardWidth, boardHeight] = html.match(/id="board" width="(\d+)" height="(\d+)"/);
   const skins = [...html.matchAll(/data-skin="([^"]+)"/g)]
     .map(([, skin]) => ({ ...element(), dataset: { skin } }));
   const document = {
     hidden: false, listeners: {},
     querySelector(selector) {
       if (selector.startsWith('.skin-option')) return skins[0];
-      if (!elements.has(selector)) elements.set(selector, element());
+      if (!elements.has(selector)) {
+        const node = element();
+        if (selector === '#board') Object.assign(node, {width: Number(boardWidth), height: Number(boardHeight), clientWidth: Number(boardWidth), clientHeight: Number(boardHeight)});
+        elements.set(selector, node);
+      }
       return elements.get(selector);
     },
     querySelectorAll: () => skins, createElement: element,
@@ -286,7 +291,7 @@ test('portal freezes earth during waves, keeps purchases, limits sky and returns
   assert.deepEqual(app.value('[zombies,bullets,coins,floatingTexts,worlds.earth.animals]'),before);
   assert.deepEqual(app.value('[game.coins,game.weapon,game.wave]'),[12,1,1]);
   assert.equal(app.value('canStand(0,0)'),false);
-  assert.deepEqual(app.value('cameraPosition()'),{x:0,y:0});
+  assert.deepEqual(app.value('cameraPosition()'),{x:-160,y:-64});
   app.run('startWave()');assert.equal(app.value('game.wave'),1);
   app.run('player.x=456;player.y=166;interact();interact()');
   assert.equal(app.value('game.coins'),15);
@@ -317,5 +322,20 @@ test('character locks through play and pause, restart returns to selection; came
   assert.equal(app.value('game.stage'),'ready');app.skins[2].listeners.click();
   assert.equal(app.value('selectedButton.dataset.skin'),app.skins[2].dataset.skin);
   app.run('player.x=0;player.y=0');assert.deepEqual(app.value('cameraPosition()'),{x:0,y:0});
-  app.run('player.x=1892;player.y=1508');assert.deepEqual(app.value('cameraPosition()'),{x:1280,y:1152});
+  app.run('player.x=1892;player.y=1508');assert.deepEqual(app.value('cameraPosition()'),{x:960,y:1024});
+});
+
+
+test('expanded board shows twice the area and scaled pointer coordinates match the camera', () => {
+  const app = loadGame();
+  assert.equal(app.value('board.width * board.height'), 2 * 640 * 384);
+  const board = app.elements.get('#board');
+  board.clientWidth = 480; board.clientHeight = 256; board.clientLeft = 2;
+  board.getBoundingClientRect = () => ({left: 100, top: 50});
+  board.listeners.pointermove({clientX: 342, clientY: 180});
+  assert.deepEqual(app.value('[pointer.x, pointer.y]'), [480, 256]);
+  board.listeners.pointerdown({button: 0, clientX: 582, clientY: 308, preventDefault() {}});
+  assert.deepEqual(app.value('[pointer.x, pointer.y, pointer.down]'), [960, 512, true]);
+  app.run('player.x=1000;player.y=800');
+  assert.deepEqual(app.value('cameraPosition()'), {x: 534, y: 558});
 });

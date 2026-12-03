@@ -10,7 +10,7 @@ body {
 }
 
 main {
-  max-width: 48rem;
+  max-width: 66rem;
   margin: 0 auto;
   padding: clamp(1.25rem, 5vw, 3rem);
 }

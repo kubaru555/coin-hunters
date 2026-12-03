@@ -1,8 +1,10 @@
 function cameraPosition() {
   const center = playerCenter();
   return {
-    x: Math.round(Math.max(0, Math.min(center.x - board.width / 2, worldWidth - board.width))),
-    y: Math.round(Math.max(0, Math.min(center.y - board.height / 2, worldHeight - board.height))),
+    x: worldWidth < board.width ? (worldWidth - board.width) / 2
+      : Math.round(Math.max(0, Math.min(center.x - board.width / 2, worldWidth - board.width))),
+    y: worldHeight < board.height ? (worldHeight - board.height) / 2
+      : Math.round(Math.max(0, Math.min(center.y - board.height / 2, worldHeight - board.height))),
   };
 }
 
@@ -53,7 +55,11 @@ function narysujMape() {
   const center = playerCenter();
   const camera = cameraPosition();
   context.clearRect(0, 0, board.width, board.height);
-  context.drawImage(maps[game.world], camera.x, camera.y, board.width, board.height, 0, 0, board.width, board.height);
+  if (game.world === 'sky') {
+    context.fillStyle = '#8ccce5';
+    context.fillRect(0, 0, board.width, board.height);
+  }
+  context.drawImage(maps[game.world], -camera.x, -camera.y);
   context.save();
   context.translate(-camera.x, -camera.y);
   drawInteractions();
