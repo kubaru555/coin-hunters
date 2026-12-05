@@ -18,15 +18,21 @@
     }
     const missing = scenes.map((_, n) => n).filter(n => !visited.has(n));
     status.textContent = `Ukończone slajdy: ${visited.size} / ${scenes.length}`;
+    const pending = scenes[i].choices.length > 0 && !demonstrated[i];
+    next.disabled = pending;
+    if (pending && !presentation.hidden) {
+      status.textContent += ` • Najpierw kliknij „${scenes[i].choices[0]}”, aby przejść dalej.`;
+    }
     if (i === scenes.length - 1) {
       next.textContent = finished ? 'Ukończono ✓' : 'Zakończ prezentację ✓';
-      next.disabled = finished || missing.length > 0 || !connected;
+      next.disabled = pending || finished || missing.length > 0 || !connected;
       if (missing.length && !presentation.hidden) status.textContent += ` • Wróć do slajdów: ${missing.map(n => n+1).join(', ')} i uruchom demonstracje.`;
     }
     if (finished) feedback.textContent = embedded ? 'Prezentacja ukończona. Wróć do Bobra i przejdź do zadań.' : 'Prezentacja ukończona. Brawo!';
   }
   render = function () { originalRender(); sync(); };
   next.onclick = () => {
+    if (scenes[i].choices.length && !demonstrated[i]) return;
     if (i !== scenes.length - 1) { go(i + 1); return; }
     if (finished || visited.size !== scenes.length || !connected) return;
     if (bridge && !bridge.finish()) return;

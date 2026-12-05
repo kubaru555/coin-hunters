@@ -29,5 +29,5 @@ $('start').onclick=openPresentation;$('preview').onclick=()=>speak('Cześć! Jes
 $('next').onclick=()=>{if(i===scenes.length-1){demonstrated={};go(0)}else go(i+1)};$('prev').onclick=()=>go(Math.max(0,i-1));$('replay').onclick=()=>{audio=true;$('sound').textContent='🔇 Wyłącz lektora';speak(scenes[i].story)};$('sound').onclick=()=>{if(!supported){$('feedback').textContent='Ta przeglądarka nie obsługuje lektora.';return}audio=!audio;$('sound').textContent=audio?'🔇 Wyłącz lektora':'🔊 Włącz lektora';if(audio)speak(scenes[i].story);else stop()};
 if(supported){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}else{$('voiceinfo').textContent='Ta przeglądarka nie obsługuje lektora. Prezentacja nadal działa.';$('preview').disabled=true;$('voice').disabled=true;$('replay').disabled=true;}render();
 </script>
-<script src="./pazurek-bobr-integration.js"></script>
+<script src="./pazurek-bobr-integration.js?v=2"></script>
 </html>
