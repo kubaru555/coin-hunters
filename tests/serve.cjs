@@ -1,4 +1,5 @@
-// Opcjonalny podgląd HTTP, bez pakietów: node tests/serve.cjs
+// Historyczny podgląd statyczny: node tests/serve.cjs
+// Bez backendu obecności — start gry jest zablokowany. Do grania użyj npm start.
 // Serwuje wyłącznie pliki gry, tylko na interfejsie lokalnym.
 const http = require('node:http');
 const fs = require('node:fs');
@@ -16,4 +17,4 @@ http.createServer((request, response) => {
     if (error) response.writeHead(404).end();
     else response.writeHead(200, { 'Content-Type': `${types[path.extname(file)]}; charset=utf-8`, 'Cache-Control': 'no-store' }).end(data);
   });
-}).listen(4173, '127.0.0.1', () => console.log('Podgląd gry: http://127.0.0.1:4173'));
+}).listen(4173, '127.0.0.1', () => console.log('Podgląd statyczny bez backendu: http://127.0.0.1:4173 — do grania użyj npm start'));

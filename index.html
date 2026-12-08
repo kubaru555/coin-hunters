@@ -12,6 +12,16 @@
     <p id="controls">
       <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> lub strzałki: ruch · Mysz: celowanie i strzał (przytrzymaj) · <kbd>E</kbd>: zbieranie monet (przytrzymaj), skrzynie i portale (naciśnij).
     </p>
+    <section class="presence" aria-labelledby="presence-title">
+      <h2 id="presence-title">Gracze online (<span id="presence-count">0</span>)</h2>
+      <form id="presence-form">
+        <label for="presence-nick">Twój nick</label>
+        <input id="presence-nick" name="nick" type="text" maxlength="48" autocomplete="off" required aria-describedby="presence-status">
+        <button id="presence-join" type="submit" disabled>Dołącz</button>
+      </form>
+      <p id="presence-status" role="status">Łączenie z serwerem… Dołącz, aby rozpocząć grę.</p>
+      <ul id="presence-list" aria-label="Połączeni gracze"></ul>
+    </section>
     <div class="game-toolbar">
       <p id="hud" aria-label="Stan gry"></p>
       <button id="pause-game" type="button" disabled>Pauza</button>
@@ -52,7 +62,7 @@
             </button>
           </div>
         </section>
-        <button id="main-action" type="button">Rozpocznij grę</button>
+        <button id="main-action" type="button" disabled>Rozpocznij grę</button>
       </section>
     </div>
     <p id="game-status" role="status">Wybierz zwierzaka i rozpocznij grę.</p>
@@ -70,6 +80,8 @@
   <script src="js/drawing.js"></script>
   <script src="js/map.js"></script>
   <script src="js/skins.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/presence.js"></script>
   <script src="js/input.js"></script>
   <script src="js/player.js"></script>
   <script src="js/navigation.js"></script>

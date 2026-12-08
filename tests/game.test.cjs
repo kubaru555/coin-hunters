@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 
-function loadGame() {
+function loadGame(joined = true) {
   const art = new Proxy({}, { get: (target, key) => target[key] ?? (() => {}) });
   art.createLinearGradient = art.createRadialGradient = () => ({ addColorStop() {} });
   function element() {
@@ -47,16 +47,40 @@ function loadGame() {
   const math = Object.create(Math);
   math.random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32);
   const sandbox = vm.createContext({ document, window, Math: math,
+    setTimeout, clearTimeout,
     Path2D: class { constructor() { return new Proxy({}, { get: () => () => {} }); } }, requestAnimationFrame() {} });
   for (const match of html.matchAll(/<script src="([^"]+)"/g)) {
+    if (!match[1].startsWith('js/')) continue; // Klienta Socket.IO dostarcza backend.
     vm.runInContext(fs.readFileSync(path.join(root, match[1]), 'utf8'), sandbox, { filename: match[1] });
   }
+  // Testy lokalnej symulacji używają potwierdzonej obecności; blokadę sprawdzamy osobno.
+  if (joined) vm.runInContext('presence.joined = true; updateInterface()', sandbox);
   return {
     run: code => vm.runInContext(code, sandbox),
     value: code => JSON.parse(JSON.stringify(vm.runInContext(code, sandbox))),
     elements, skins, window, document,
   };
 }
+
+test('a new game requires presence; losing presence does not stop an ongoing run', () => {
+  const app = loadGame(false);
+  assert.equal(app.elements.get('#main-action').disabled, true);
+  app.run('startWave()');
+  assert.equal(app.value('game.stage'), 'ready');
+  app.run('presence.joined = true; updateInterface(); startWave(); presence.joined = false; updateGame(0.05)');
+  assert.equal(app.value('game.stage'), 'wave');
+  assert.ok(app.value('game.elapsed') > 0);
+  app.run('resetGame(); startWave()');
+  assert.equal(app.value('game.stage'), 'ready');
+});
+
+test('typing in the nick input does not move the character or interact', () => {
+  const app = loadGame();
+  for (const key of ['w', 'a', 's', 'd', 'e', 'ArrowLeft']) {
+    app.window.listeners.keydown({ key, target: { matches: () => true }, preventDefault() { assert.fail('typing was intercepted'); } });
+  }
+  assert.equal(app.value('pressedKeys.size'), 0);
+});
 
 test('local scripts load in HTML order; all skins render, rotate and expose their mouth', () => {
   const app = loadGame();

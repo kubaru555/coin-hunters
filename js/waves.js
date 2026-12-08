@@ -31,6 +31,7 @@ function resetGame() {
 }
 
 function startWave() {
+  if (game.stage === 'ready' && !presence.joined) return;
   if (game.world !== 'earth' || game.paused || (game.stage !== 'ready' && game.stage !== 'break')) return;
   game.wave++;
   game.stage = 'wave';
@@ -125,6 +126,7 @@ function updateInterface() {
     lastOverlay = overlayKey;
   }
   document.querySelector('#pause-game').disabled = !['wave', 'break'].includes(game.stage) || game.paused;
+  mainAction.disabled = game.stage === 'ready' && !presence.joined;
 }
 
 mainAction.addEventListener('click', () => {

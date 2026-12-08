@@ -141,6 +141,7 @@ for (const button of document.querySelectorAll('.skin-option')) {
     button.setAttribute('aria-pressed', 'true');
     selectedButton = button;
     playerSprite = preview;
+    presence.skinChanged();
     narysujMape();
   });
 }

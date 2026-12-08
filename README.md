@@ -1,10 +1,81 @@
 # 🪙 Coin Hunters — AI Game Lab
 
+## Aktualna wersja: backend i gracze online
+
+Gra wymaga teraz serwera **Node.js 24**. Wspólna lista obecności działa przez
+Express i Socket.IO, a rozgrywka nadal jest jednoosobowa: każdy ma własne fale,
+zombie, zdrowie, monety i zakupy. Gracze nie widzą jeszcze innych postaci na mapie.
+
+### Uruchomienie lokalne
+
+```sh
+npm ci
+npm start
+```
+
+Otwórz `http://localhost:3000`, wybierz postać, wpisz nick (1–24 znaki) i kliknij
+**Dołącz**. Dopiero potwierdzone dołączenie odblokowuje **Rozpocznij grę**.
+Panel **Gracze online** pokazuje nicki i postacie wszystkich połączonych sesji,
+także przed rozpoczęciem gry. Każda karta przeglądarki to osobna sesja;
+nicki mogą się powtarzać. Własną sesję oznacza dopisek **(Ty)**.
+
+Zmiana postaci przed grą aktualizuje listę. Po rozpoczęciu rozgrywki wybór jest
+zablokowany jak dotychczas. Odłączenie internetu nie przerywa rozpoczętej gry,
+ale czyści listę i blokuje rozpoczęcie nowej do czasu powrotu połączenia.
+Klient automatycznie dołącza ponownie z zatwierdzonym nickiem i aktualną postacią.
+Zamknięcie karty usuwa sesję po wykryciu rozłączenia przez serwer, niekoniecznie natychmiast.
+Nicki nie są trwale zapisywane; po odświeżeniu trzeba ponownie dołączyć.
+
+Otwarcie `index.html` bezpośrednio, sam statyczny podgląd HTTP i GitHub Pages
+nie zapewniają backendu. Pokazują komunikat o wymaganym serwerze i blokują start.
+Poniższe materiały kursowe opisują również wcześniejszą wersję statyczną.
+
+### Render Web Service — pierwsze wdrożenie
+
+Konfiguracja `render.yaml` tworzy jedną bezpłatną usługę Node.js we Frankfurcie:
+budowanie `npm ci`, start `npm start`, kontrola zdrowia `/health`.
+Serwer korzysta z `PORT` dostarczonego przez Render i nasłuchuje na `0.0.0.0`.
+Frontend oraz Socket.IO działają pod tym samym adresem, bez dodatkowego hostingu
+i bez konfigurowania adresu backendu w przeglądarce.
+
+1. Wypchnij zmiany na wybraną gałąź repozytorium GitHub.
+2. Na swoim koncie Render wybierz **New → Blueprint**, połącz repozytorium
+   `kubaru555/coin-hunters` i wybierz gałąź zawierającą `render.yaml`.
+3. Sprawdź plan **Free** i zatwierdź utworzenie usługi.
+4. Po udanym wdrożeniu otwórz adres HTTPS pokazany przez Render. Ścieżka
+   `/health` powinna zwracać `{"status":"ok"}`.
+5. Na dwóch komputerach w różnych sieciach dołącz przez różne nicki, zmień
+   postać, zamknij jedną kartę i sprawdź aktualizację listy u drugiego gracza.
+
+Adres Render jest docelowym adresem tej wersji; GitHub Pages nie łączy się
+z zewnętrznym backendem. Publiczne wdrożenie wymaga wykonania powyższych kroków
+na koncie Render i weryfikacji nadanego adresu.
+
+Bezpłatna usługa usypia po 15 minutach bez ruchu; wybudzenie może trwać około minuty.
+Komunikat o łączeniu pozostaje wtedy widoczny, a klient ponawia połączenie.
+Lista obecności działa w pamięci jednego procesu. Restart, deploy lub uśpienie
+usuwa listę; połączeni klienci odtwarzają ją przy ponownym dołączeniu.
+Nie należy skalować usługi na wiele instancji bez współdzielonego stanu obecności.
+Informacje o nickach nie są zapisywane w logach aplikacji ani bazie danych.
+Nicki i postacie widzą wszystkie dołączone osoby — używaj pseudonimów.
+
+### Sprawdzenie
+
+```sh
+npm test
+```
+
+Testy obejmują istniejącą symulację gry, blokadę startu, wpisywanie nicku,
+klienta obecności, ponowne łączenie, wielu klientów Socket.IO, walidację, limity
+wiadomości oraz publiczne i prywatne ścieżki HTTP. Testy automatyczne działają
+lokalnie; test dwóch komputerów w różnych sieciach trzeba wykonać po publikacji.
+`GET /health` służy do monitorowania działania usługi; aplikacja nie zapisuje postępów.
+
 ## Rozszerzenie: obrona parku przed zombie
 
 Obecna wersja zawiera pięć fal zombie, cztery biomy i sześć obrotowych skinów (w tym pingwina i cocker spaniela „Portos król” w koronie), strzelanie,
-zbieranie monet pyskiem i sklep w istniejącej chatce. Otwórz `index.html`
-w przeglądarce i kliknij **Rozpocznij grę** — instalacja pakietów nie jest potrzebna.
+zbieranie monet pyskiem i sklep w istniejącej chatce. Uruchom serwer zgodnie
+z instrukcją powyżej, dołącz przez nick i kliknij **Rozpocznij grę**.
 
 - **WASD / strzałki:** ruch. **Mysz:** celowanie całym zwierzakiem.
 - **Przytrzymany lewy przycisk myszy:** strzelanie co 0,3 sekundy, bez limitu amunicji.
@@ -61,8 +132,8 @@ po powrocie walka trwa dalej. Zdrowie, pieniądze i broń są wspólne.
 Przytrzymanie E nadal zbiera monety, ale skrzynie i portale wymagają nowego naciśnięcia.
 
 Dane światów i terenu są w `js/world.js`, zwierzęta w `js/animals.js`,
-a skrzynie i portale w `js/interactions.js`. Gra nadal działa bez instalacji,
-również przez otwarcie `index.html`. Postęp nie jest zapisywany po zamknięciu strony.
+a skrzynie i portale w `js/interactions.js`. Grę uruchamiamy teraz przez serwer
+Node.js. Postęp nie jest zapisywany po zamknięciu strony.
 
 Logika rozszerzenia znajduje się w `js/navigation.js` (geometria i drogi),
 `js/enemies.js`, `js/combat.js`, `js/loot.js` i `js/waves.js` (fale, sklep i interfejs).
@@ -72,8 +143,8 @@ Parametry broni i fal można zmieniać w `js/config.js`.
 `node --test tests/game.test.cjs`. Testy nie wymagają pakietów i używają prawdziwych
 skryptów gry z atrapą DOM/Canvas: sprawdzają drogi i kolizje, obrażenia, monety,
 pauzę, zakupy, pięć fal oraz restart. Wygląd i sterowanie należy też sprawdzić
-w przeglądarce. Opcjonalny lokalny podgląd HTTP: `node tests/serve.cjs`,
-następnie `http://127.0.0.1:4173`; zatrzymanie serwera: `Ctrl+C`.
+w przeglądarce. Lokalny podgląd z backendem: `npm start`,
+następnie `http://localhost:3000`; zatrzymanie serwera: `Ctrl+C`.
 
 Poniżej pozostaje opis projektu edukacyjnego i dalszych planów kursu.
 

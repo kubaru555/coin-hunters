@@ -7,6 +7,7 @@ const directions = {
 const pressedKeys = new Set();
 
 window.addEventListener('keydown', (event) => {
+  if (event.target?.matches('input, textarea, select, [contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   if ((Object.hasOwn(directions, key) || key === 'e') && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
