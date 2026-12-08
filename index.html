@@ -25,7 +25,13 @@
     <div class="game-toolbar">
       <p id="hud" aria-label="Stan gry"></p>
       <button id="pause-game" type="button" disabled>Pauza</button>
+      <button id="sound-toggle" type="button" aria-pressed="true" aria-describedby="sound-status">Dźwięk: wł.</button>
+      <label class="sound-volume" for="sound-volume">Głośność
+        <input id="sound-volume" type="range" min="0" max="100" value="25" step="1">
+        <output id="sound-volume-value" for="sound-volume">25%</output>
+      </label>
     </div>
+    <p id="sound-status" role="status" hidden></p>
     <div class="game-board">
       <canvas id="board" width="960" height="512" aria-label="Mapa czterech biomów i nieba" aria-describedby="controls game-status">
         Twoja przeglądarka nie obsługuje elementu Canvas.
@@ -76,6 +82,7 @@
 
   <!-- Kolejność skryptów odpowiada ich zależnościom; game.js uruchamia grę. -->
   <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/world.js"></script>
   <script src="js/drawing.js"></script>
   <script src="js/map.js"></script>

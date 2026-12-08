@@ -59,6 +59,19 @@ Nie należy skalować usługi na wiele instancji bez współdzielonego stanu obe
 Informacje o nickach nie są zapisywane w logach aplikacji ani bazie danych.
 Nicki i postacie widzą wszystkie dołączone osoby — używaj pseudonimów.
 
+### Dźwięki 8-bit
+
+Gra ma krótkie efekty retro: strzały (inne dla każdej broni), trafienia zombie,
+utratę serca, monety, pełne i puste skrzynie, portale, zakupy, początek i koniec
+fali oraz zwycięstwo i przegraną. Nie ma muzyki w tle ani odgłosów innych graczy.
+Dźwięki generuje przeglądarka, bez pobierania plików audio.
+
+Obok **Pauzy** są przełącznik **Dźwięk** i suwak **Głośność**. Domyślna głośność
+to 25%; ustawienia są zapamiętywane lokalnie, jeśli przeglądarka na to pozwala.
+Audio uruchamia się dopiero po interakcji, np. kliknięciu **Rozpocznij grę**.
+Pauza, wyciszenie i opuszczenie okna lub karty zatrzymują aktywne efekty;
+po powrocie nie ma zaległych sygnałów. Brak obsługi audio nie blokuje gry.
+
 ### Sprawdzenie
 
 ```sh

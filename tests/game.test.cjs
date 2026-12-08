@@ -82,6 +82,54 @@ test('typing in the nick input does not move the character or interact', () => {
   assert.equal(app.value('pressedKeys.size'), 0);
 });
 
+test('sound effects follow successful game events once; cooldowns and rejected actions stay silent', () => {
+  const app = loadGame(false);
+  app.run(`const soundEvents = []; gameAudio.play = name => soundEvents.push(name);
+    startWave(); buyWeapon(1); interact();`);
+  assert.deepEqual(app.value('soundEvents'), []);
+  app.run(`presence.joined = true; startWave(); pointer.down = true; updateCombat(0); updateCombat(0);
+    pointer.down = false; bullets.length = 0;
+    zombies.length = 0; zombies.push({x:player.x+40,y:player.y,size:28,health:2});
+    bullets.push({x:player.x+54,y:player.y+14,angle:0,damage:1,life:1,weapon:0}); updateCombat(0);
+    bullets.push({x:player.x+54,y:player.y+14,angle:0,damage:1,life:1,weapon:0}); updateCombat(0);
+    coins[0].x = playerCenter().x; coins[0].y = playerCenter().y;
+    pressedKeys.add('e'); updateLoot(0.25); updateLoot(0.25); pressedKeys.clear();`);
+  assert.deepEqual(app.value('soundEvents'), ['waveStart', 'shot', 'hit', 'hit', 'coin']);
+  app.run(`soundEvents.length = 0; completeWave(); player.x=780;player.y=90;game.coins=20;
+    buyWeapon(1); buyWeapon(1);`);
+  assert.deepEqual(app.value('soundEvents'), ['waveEnd', 'purchase']);
+});
+
+test('damage and final results do not duplicate cues; pause stops active sounds', () => {
+  const app = loadGame();
+  app.run(`const soundEvents = []; gameAudio.play = name => soundEvents.push(name);
+    startWave(); soundEvents.length = 0; zombies.length = 0;
+    zombies.push({x:player.x,y:player.y,size:28,health:999,maxHealth:999,speed:0,waypoint:null,flash:0});
+    updateZombies(0); updateZombies(0);`);
+  assert.deepEqual(app.value('soundEvents'), ['hurt']);
+  app.run(`soundEvents.length = 0; game.health=1; game.invulnerable=0; updateZombies(0);`);
+  assert.deepEqual(app.value('soundEvents'), ['lost']);
+  app.run(`resetGame(); soundEvents.length = 0; game.wave=5; completeWave();`);
+  assert.deepEqual(app.value('soundEvents'), ['won']);
+  app.run(`let stops = 0; gameAudio.stopAll = () => stops++; pauseGame();`);
+  assert.equal(app.value('stops'), 1);
+});
+
+test('chests sound once, empty and full differ, and portals sound on successful travel', () => {
+  const app = loadGame();
+  app.run(`const soundEvents = []; gameAudio.play = name => soundEvents.push(name);
+    game.stage='break';
+    for (const reward of [0, 3]) {
+      const chest = worlds.sky.chests[0]; chest.opened=false; chest.reward=reward;
+      activateWorld('sky'); player.x=chest.x-14;player.y=chest.y+10;
+      interact(); interact();
+    }`);
+  assert.deepEqual(app.value('soundEvents'), ['empty', 'treasure']);
+  app.run(`const portal = worlds.sky.portal; player.x=portal.x-14; player.y=portal.y-14; interact();`);
+  assert.equal(app.value('soundEvents.at(-1)'), 'portal');
+  assert.equal(app.value('game.world'), 'earth');
+});
+
 test('local scripts load in HTML order; all skins render, rotate and expose their mouth', () => {
   const app = loadGame();
   assert.equal(app.value('game.stage'), 'ready');

@@ -63,6 +63,7 @@ function updateZombies(seconds) {
         finishGame('lost');
         return;
       }
+      gameAudio.play('hurt');
     }
   }
 }

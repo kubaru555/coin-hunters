@@ -5,6 +5,7 @@ function updateCombat(seconds) {
     bullets.push({ x: center.x, y: center.y, angle: player.angle,
       damage: weapons[game.weapon].damage, weapon: game.weapon, life: 2.5 });
     game.shotCooldown = 0.3;
+    gameAudio.play('shot', game.weapon);
   }
   for (let index = bullets.length - 1; index >= 0; index--) {
     const bullet = bullets[index];
@@ -27,6 +28,7 @@ function updateCombat(seconds) {
     if (firstHit !== Infinity) {
       if (target) {
         target.health -= bullet.damage;
+        gameAudio.play('hit');
         target.flash = 0.12;
         if (target.health <= 0) {
           coins.push({ x: target.x + target.size / 2, y: target.y + target.size / 2, flight: null });

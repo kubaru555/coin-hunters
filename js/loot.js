@@ -23,6 +23,7 @@ function updateLoot(seconds, allowPickup = true) {
     if (progress >= 1) {
       coins.splice(index, 1);
       game.coins++;
+      gameAudio.play('coin');
       floatingTexts.push({ x: center.x, y: center.y - 24, life: 0.8 });
     }
   }

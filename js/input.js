@@ -10,6 +10,7 @@ window.addEventListener('keydown', (event) => {
   if (event.target?.matches('input, textarea, select, [contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   if ((Object.hasOwn(directions, key) || key === 'e') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    gameAudio.unlock();
     event.preventDefault();
     const fresh = !pressedKeys.has(key) && !event.repeat;
     pressedKeys.add(key);
@@ -27,6 +28,7 @@ function releaseControls() {
 }
 
 function pauseGame() {
+  gameAudio.stopAll();
   releaseControls();
   if (game.stage === 'wave' || game.stage === 'break') game.paused = true;
   updateInterface();
@@ -48,6 +50,7 @@ function updatePointer(event) {
 board.addEventListener('pointermove', updatePointer);
 board.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
+  gameAudio.unlock();
   event.preventDefault();
   updatePointer(event);
   pointer.down = true;

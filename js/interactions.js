@@ -15,9 +15,11 @@ function interact() {
   const target=interactionTarget();if(!target) return;
   if(target.kind==='chest') {
     const ch=target.object;ch.opened=true;game.coins+=ch.reward;
+    gameAudio.play(ch.reward ? 'treasure' : 'empty');
     statusMessage.textContent=ch.reward?`Skarb! +${ch.reward} monet.`:'Ta skrzynia jest pusta.';
   } else {
     activateWorld(game.world==='earth'?'sky':'earth');
+    gameAudio.play('portal');
     Object.assign(player,activeWorld().spawn);releaseControls();pointer.aiming=false;
     statusMessage.textContent=game.world==='sky'?'Niebo! Ziemia czeka na Twój powrót.':'Powrót na ziemię. Fala trwa dalej.';
   }

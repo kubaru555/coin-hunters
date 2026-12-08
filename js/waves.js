@@ -12,6 +12,7 @@ let lastShop = '';
 let lastOverlay = '';
 
 function resetGame() {
+  gameAudio.stopAll();
   activateWorld('earth');
   resetChests();
   resetWildlife();
@@ -39,6 +40,7 @@ function startWave() {
   game.shotCooldown = 0;
   releaseControls();
   spawnZombies(waveSettings[game.wave - 1]);
+  gameAudio.play('waveStart');
   statusMessage.textContent = `Fala ${game.wave}! Celuj myszą i przytrzymaj lewy przycisk, żeby strzelać.`;
   updateInterface();
 }
@@ -47,6 +49,7 @@ function finishGame(stage) {
   game.stage = stage;
   bullets.length = 0;
   releaseControls();
+  gameAudio.play(stage);
   statusMessage.textContent = stage === 'won' ? 'Zwycięstwo! Wszystkie pięć fal pokonane.' : 'Koniec gry. Spróbuj ponownie!';
   updateInterface();
 }
@@ -59,6 +62,7 @@ function completeWave() {
     finishGame('won');
   } else {
     game.stage = 'break';
+    gameAudio.play('waveEnd');
     statusMessage.textContent = 'Fala pokonana! +1 serce (maks. 5). Zbierz monety klawiszem E i wróć do chatki w lesie. Drogę wskazuje strzałka.';
     updateInterface();
   }
@@ -72,6 +76,7 @@ function buyWeapon(index) {
   game.coins -= weapons[index].price;
   game.owned.add(index);
   game.weapon = index;
+  gameAudio.play('purchase');
   statusMessage.textContent = `Kupiono: ${weapons[index].name}. Obrażenia: ${weapons[index].damage}.`;
   updateInterface();
 }
@@ -130,6 +135,7 @@ function updateInterface() {
 }
 
 mainAction.addEventListener('click', () => {
+  gameAudio.unlock();
   if (game.paused) {
     game.paused = false;
     releaseControls();
@@ -141,6 +147,7 @@ mainAction.addEventListener('click', () => {
   updateInterface();
 });
 nextWaveButton.addEventListener('click', () => {
+  gameAudio.unlock();
   const center = playerCenter();
   if (isInsideCabin(center.x, center.y)) startWave();
 });
