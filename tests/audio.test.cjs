@@ -66,7 +66,8 @@ function audioFixture(options = {}) {
   };
   if (!options.unsupported) window.AudioContext = Context;
   const sandbox = vm.createContext({ window, document, game });
-  vm.runInContext(readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8'), sandbox);
+  const source = readFileSync(path.join(__dirname, '../src/audio.js'), 'utf8').replace('export function createAudio', 'function createAudio');
+  vm.runInContext(source + '\nconst gameAudio = createAudio(game);', sandbox);
   return { audio: vm.runInContext('gameAudio', sandbox), nodes, contexts, game, document, saved };
 }
 

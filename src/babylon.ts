@@ -1,0 +1,26 @@
+// Explicit imports avoid bundling unused XR, audio, particles and WebGPU systems.
+import '@babylonjs/core/Physics/v2/physicsEngineComponent';
+import '@babylonjs/core/Physics/joinedPhysicsEngineComponent';
+import '@babylonjs/core/Culling/ray';
+import '@babylonjs/core/Meshes/instancedMesh';
+import '@babylonjs/core/Engines/Extensions/engine.readTexture';
+export { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
+export { Engine } from '@babylonjs/core/Engines/engine';
+export { NullEngine } from '@babylonjs/core/Engines/nullEngine';
+export { Scene } from '@babylonjs/core/scene';
+export { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
+export { Vector3 } from '@babylonjs/core/Maths/math.vector';
+export { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
+export { Mesh } from '@babylonjs/core/Meshes/mesh';
+export { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
+export { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+export { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+export { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
+export { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
+export { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
+export { Ray } from '@babylonjs/core/Culling/ray';
+export { HavokPlugin } from '@babylonjs/core/Physics/v2/Plugins/havokPlugin';
+export { PhysicsAggregate } from '@babylonjs/core/Physics/v2/physicsAggregate';
+export { PhysicsShapeType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
+export { PhysicsCharacterController, CharacterSupportedState } from '@babylonjs/core/Physics/v2/characterController';

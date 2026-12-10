@@ -1,103 +1,32 @@
 <!doctype html>
 <html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coin Hunters</title>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <main>
-    <h1>Coin Hunters</h1>
-    <p id="controls">
-      <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> lub strzałki: ruch · Mysz: celowanie i strzał (przytrzymaj) · <kbd>E</kbd>: zbieranie monet (przytrzymaj), skrzynie i portale (naciśnij).
-    </p>
-    <section class="presence" aria-labelledby="presence-title">
-      <h2 id="presence-title">Gracze online (<span id="presence-count">0</span>)</h2>
-      <form id="presence-form">
-        <label for="presence-nick">Twój nick</label>
-        <input id="presence-nick" name="nick" type="text" maxlength="48" autocomplete="off" required aria-describedby="presence-status">
-        <button id="presence-join" type="submit" disabled>Dołącz</button>
-      </form>
-      <p id="presence-status" role="status">Łączenie z serwerem… Dołącz, aby rozpocząć grę.</p>
-      <ul id="presence-list" aria-label="Połączeni gracze"></ul>
-    </section>
-    <div class="game-toolbar">
-      <p id="hud" aria-label="Stan gry"></p>
-      <button id="pause-game" type="button" disabled>Pauza</button>
-      <button id="sound-toggle" type="button" aria-pressed="true" aria-describedby="sound-status">Dźwięk: wł.</button>
-      <label class="sound-volume" for="sound-volume">Głośność
-        <input id="sound-volume" type="range" min="0" max="100" value="25" step="1">
-        <output id="sound-volume-value" for="sound-volume">25%</output>
-      </label>
-    </div>
-    <p id="sound-status" role="status" hidden></p>
-    <div class="game-board">
-      <canvas id="board" width="960" height="512" aria-label="Mapa czterech biomów i nieba" aria-describedby="controls game-status">
-        Twoja przeglądarka nie obsługuje elementu Canvas.
-      </canvas>
-      <section id="game-overlay" class="game-overlay" aria-labelledby="overlay-title">
-        <h2 id="overlay-title">Obroń park przed zombie!</h2>
-        <p id="overlay-description"></p>
-        <section class="skins" aria-labelledby="skins-title">
-          <h2 id="skins-title">Wybierz zwierzaka</h2>
-          <div class="skin-options">
-            <button class="skin-option" type="button" data-skin="wolf" aria-pressed="true">
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              Wilk
-            </button>
-            <button class="skin-option" type="button" data-skin="duck" aria-pressed="false">
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              Pan Kaczor w stroju dinozaura
-            </button>
-            <button class="skin-option" type="button" data-skin="bear" aria-pressed="false">
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              Misiu w garniturze
-            </button>
-            <button class="skin-option" type="button" data-skin="dinosaur" aria-pressed="false">
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              Dinozaur w stroju słonia
-            </button>
-            <button class="skin-option" type="button" data-skin="portos" aria-pressed="false">
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              Portos król
-            </button>
-            <button class="skin-option" type="button" data-skin="penguin" aria-pressed="false">
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              Pingwin
-            </button>
-          </div>
-        </section>
-        <button id="main-action" type="button" disabled>Rozpocznij grę</button>
-      </section>
-    </div>
-    <p id="game-status" role="status">Wybierz zwierzaka i rozpocznij grę.</p>
-    <section id="shop" aria-labelledby="shop-title" hidden>
-      <h2 id="shop-title">Sklep w chatce</h2>
-      <p>Kup mocniejszą wyrzutnię albo ruszaj dalej z obecną. Możesz wyjść i zebrać pozostałe monety.</p>
-      <div id="shop-items"></div>
-      <button id="next-wave" type="button">Rozpocznij następną falę</button>
-    </section>
-  </main>
-
-  <!-- Kolejność skryptów odpowiada ich zależnościom; game.js uruchamia grę. -->
-  <script src="js/config.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/world.js"></script>
-  <script src="js/drawing.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/skins.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="js/presence.js"></script>
-  <script src="js/input.js"></script>
-  <script src="js/player.js"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/enemies.js"></script>
-  <script src="js/combat.js"></script>
-  <script src="js/loot.js"></script>
-  <script src="js/animals.js"></script>
-  <script src="js/interactions.js"></script>
-  <script src="js/waves.js"></script>
-  <script src="js/game.js"></script>
-</body>
-</html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#142d28"><title>Coin Hunters 3D</title></head>
+<body><main>
+  <header class="topbar"><div><span class="eyebrow">AI GAME LAB · NOWY WYMIAR</span><h1>Coin Hunters <em>3D</em></h1></div><div class="toolbar">
+    <button id="pause-game" disabled>Pauza</button><button id="sound-toggle" aria-pressed="true">Dźwięk: wł.</button>
+    <label class="volume">Głośność <input id="sound-volume" type="range" min="0" max="100" value="25"><output id="sound-volume-value">25%</output></label>
+    <label>Jakość <select id="quality"><option value="standard">Standardowa</option><option value="low">Niska</option></select></label>
+  </div></header>
+  <section class="game-board" aria-label="Gra Coin Hunters 3D">
+    <canvas id="board" aria-label="Przestrzenna mapa czterech biomów i nieba" tabindex="0"></canvas>
+    <div class="hud"><span id="location">Las</span><span id="health">♥♥♥♥♥</span><span id="coins">◉ 0</span><span id="wave">Fala 0/5</span><span id="weapon">Miotacz groszku</span><span id="fps"></span></div>
+    <div id="crosshair" aria-hidden="true">+</div><div id="hint" role="status"></div><div id="shop-guide"></div><div id="hero-caption"></div>
+    <div id="touch-controls"><div id="touch-look" aria-label="Przeciągnij, aby obracać widok"></div><div id="joystick" aria-label="Drążek ruchu"><div id="joystick-nub"></div></div><button id="touch-fire">Strzał</button><button id="touch-jump">Skok</button><button id="touch-interact">E · Akcja</button><button id="touch-camera" aria-label="Zmień widok kamery na przód lub tył">Przód / tył</button></div>
+    <section id="game-overlay" class="overlay" aria-labelledby="overlay-title"><div class="dialog">
+      <span class="eyebrow">CZTERY BIOMY · PIĘĆ FAL · JEDEN PARK</span><h2 id="overlay-title">Przygotowujemy świat…</h2><p id="overlay-description">Ładowanie grafiki, fizyki i dróg przeciwników.</p>
+      <section class="skins"><h3>Wybierz swojego bohatera</h3><div class="skin-options">
+        <button class="skin-option" data-skin="wolf" aria-pressed="true"><span>🐺</span>Wilk</button>
+        <button class="skin-option" data-skin="duck" aria-pressed="false"><span>🦆</span>Pan Kaczor w stroju dinozaura</button>
+        <button class="skin-option" data-skin="bear" aria-pressed="false"><span>🐻</span>Misiu w garniturze</button>
+        <button class="skin-option" data-skin="dinosaur" aria-pressed="false"><span>🦖</span>Dinozaur w stroju słonia</button>
+        <button class="skin-option" data-skin="portos" aria-pressed="false"><span>🐶 👑</span>Portos król</button>
+        <button class="skin-option" data-skin="penguin" aria-pressed="false"><span>🐧</span>Pingwin</button>
+      </div></section><button id="main-action" class="primary" disabled>Rozpocznij grę</button>
+    </div></section>
+    <section id="shop" class="overlay" hidden aria-labelledby="shop-title"><div class="dialog"><span class="eyebrow">CHWILA ODDECHU</span><h2 id="shop-title">Sklep w leśnej chatce</h2><p>Rozgrywka czeka. Wybierz wyrzutnię lub ruszaj dalej.</p><div id="shop-items"></div><div class="actions"><button id="close-shop">Wróć do gry</button><button id="next-wave" class="primary">Następna fala</button></div></div></section>
+    <div id="orientation" class="overlay" hidden><div class="dialog"><h2>Obróć telefon poziomo</h2><p>Po obróceniu dotknij „Wznów grę”.</p></div></div>
+  </section>
+  <p id="game-status" role="status">Przygotowywanie gry…</p><p id="sound-status" role="status" hidden></p>
+  <section class="below"><div><h2>Obroń park. Odkryj więcej.</h2><p id="controls"><b>WASD / strzałki</b> — ruch · <b>Mysz</b> — swobodna kamera · <b>V</b> — przód / tył · <b>C</b> — za plecy · <b>Kółko myszy</b> — odległość · <b>PPM</b> — celowanie · <b>LPM</b> — strzał · <b>Spacja</b> — skok · <b>E</b> — akcja / zbieranie · <b>Esc</b> — pauza.</p><p class="mobile-help">Telefon: lewy drążek — ruch, przeciąganie prawej części — swobodna kamera. Przód / tył pokazuje twarz lub plecy. Strzał przybliża kamerę do celowania. Przytrzymaj Akcja, aby zbierać monety.</p></div>
+  <section class="presence" aria-labelledby="presence-title"><h2 id="presence-title">Gracze online (<span id="presence-count">0</span>)</h2><form id="presence-form"><label for="presence-nick">Twój nick</label><div class="actions"><input id="presence-nick" maxlength="48" autocomplete="off" required placeholder="Jak Cię nazywać?"><button id="presence-join" disabled>Dołącz</button></div></form><p id="presence-status" role="status">Łączenie…</p><ul id="presence-list"></ul></section></section>
+</main><script type="module" src="/src/main.ts"></script></body></html>

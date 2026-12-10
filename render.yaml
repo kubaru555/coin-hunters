@@ -1,13 +1,16 @@
 services:
   - type: web
-    name: coin-hunters
+    name: coin-hunters-3d
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm ci
+    branch: 3d
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /health
     envVars:
+      - key: NPM_CONFIG_INCLUDE
+        value: dev
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION

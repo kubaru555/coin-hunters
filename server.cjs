@@ -1,7 +1,6 @@
 const express = require('express');
 const { createServer } = require('node:http');
 const path = require('node:path');
-const { readdirSync } = require('node:fs');
 const { Server } = require('socket.io');
 
 const skins = new Set(['wolf', 'duck', 'bear', 'dinosaur', 'portos', 'penguin']);
@@ -13,13 +12,11 @@ function createGameServer() {
   const io = new Server(httpServer, { maxHttpBufferSize: 4096 });
   const players = new Map();
   // Tylko jawnie publiczne zasoby; nigdy express.static na katalogu repozytorium.
-  const publicFiles = ['/index.html', '/css/style.css', ...readdirSync(path.join(__dirname, 'js'))
-    .filter(name => /^[a-z]+\.js$/.test(name)).map(name => `/js/${name}`)];
+  const frontend = path.join(__dirname, 'dist');
   app.get('/health', (_request, response) => response.json({ status: 'ok' }));
-  app.get('/', (_request, response) => response.sendFile(path.join(__dirname, 'index.html')));
-  for (const file of publicFiles) {
-    app.get(file, (_request, response) => response.sendFile(path.join(__dirname, file)));
-  }
+  app.get('/', (_request, response) => response.sendFile(path.join(frontend, 'index.html')));
+  app.get('/index.html', (_request, response) => response.sendFile(path.join(frontend, 'index.html')));
+  app.use('/assets', express.static(path.join(frontend, 'assets'), { dotfiles: 'deny', immutable: true, maxAge: '1y' }));
   app.use((_request, response) => response.status(404).type('text').send('Nie znaleziono pliku.'));
 
   function broadcast() {

@@ -36,10 +36,21 @@ function nextList(client) {
 test('public files and matching Socket.IO client are served; private paths stay inaccessible', async t => {
   const { url } = await setup(t);
   assert.deepEqual(await (await fetch(`${url}/health`)).json(), { status: 'ok' });
-  for (const file of ['/', '/index.html', '/css/style.css', '/js/presence.js', '/socket.io/socket.io.js']) {
+  for (const file of ['/', '/index.html', '/socket.io/socket.io.js']) {
     assert.equal((await fetch(url + file)).status, 200, file);
   }
-  for (const file of ['/server.cjs', '/package.json', '/package-lock.json', '/render.yaml', '/README.md', '/tests/game.test.cjs', '/.git/config', '/.env', '/node_modules/express/package.json', '/js/../server.cjs']) {
+  const html = await (await fetch(url)).text();
+  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g)].map(match => match[1]);
+  assert.ok(assets.length >= 2);
+  for (const asset of assets) { const response = await fetch(url + asset); assert.equal(response.status, 200, asset); await response.arrayBuffer(); }
+  const fs = require('node:fs');
+  const wasm = fs.readdirSync(require('node:path').join(__dirname, '../dist/assets')).find(name => name.endsWith('.wasm'));
+  assert.ok(wasm);
+  const wasmResponse = await fetch(`${url}/assets/${wasm}`);
+  assert.equal(wasmResponse.status, 200);
+  assert.match(wasmResponse.headers.get('content-type'), /application\/wasm/);
+  await wasmResponse.arrayBuffer();
+  for (const file of ['/server.cjs', '/package.json', '/package-lock.json', '/render.yaml', '/README.md', '/tests/game.test.cjs', '/.git/config', '/.env', '/node_modules/express/package.json', '/js/../server.cjs', '/src/main.ts', '/js/presence.js', '/css/style.css', '/assets/../server.cjs', '/assets/.env']) {
     assert.equal((await fetch(url + file)).status, 404, file);
   }
 });

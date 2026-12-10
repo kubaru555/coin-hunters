@@ -32,7 +32,11 @@ function clientFixture(withBackend = true) {
   const context = vm.createContext({ document, game, selectedButton,
     window: withBackend ? { io: () => socket } : {},
     setTimeout(fn) { timers.set(++timerId, fn); return timerId; }, clearTimeout(id) { timers.delete(id); } });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/presence.js'), 'utf8'), context);
+  context.getSelected = () => selectedButton;
+  context.onChange = joined => { document.querySelector('#main-action').disabled = game.stage === 'ready' && !joined; };
+  context.io = withBackend ? () => socket : undefined;
+  const source = fs.readFileSync(path.join(__dirname, '../src/presence.js'), 'utf8').replace('export function createPresence', 'function createPresence');
+  vm.runInContext(source + '\nconst presence = createPresence(game, getSelected, onChange, io);', context);
   function submit(nick) {
     nodes.get('#presence-nick').value = nick;
     nodes.get('#presence-form').listeners.submit({ preventDefault() {} });
