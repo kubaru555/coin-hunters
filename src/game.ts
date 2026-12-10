@@ -9,9 +9,10 @@ import { GameState, canInteract, segmentSphere } from './rules';
 import { World, insideBuilding } from './world';
 import { Input } from './input';
 import { angleDelta, CharacterHeading, followAngle } from './camera';
+import { createHealthBar } from './health-bar';
 
 type Audio = { unlock(): unknown; play(name: string, variant?: number): unknown; stopAll(): void };
-type Zombie = { model: CharacterModel; position: Vector3; health: number; speed: number; path: Vector3[]; timer: number; flash: number };
+type Zombie = { model: CharacterModel; position: Vector3; health: number; maxHealth: number; healthBar: ReturnType<typeof createHealthBar>; speed: number; path: Vector3[]; timer: number; flash: number };
 type Bullet = { mesh: Mesh; position: Vector3; velocity: Vector3; life: number; damage: number };
 type Coin = { mesh: Mesh; position: Vector3; flight: number | null; start: Vector3 };
 export class Game {
@@ -173,7 +174,8 @@ export class Game {
       const kind = ZOMBIE_SKINS[this.zombies.length % ZOMBIE_SKINS.length];
       const model = character(this.worlds.earth.scene, kind); model.root.position.copyFrom(p);
       const stats = zombieStatsForWave(settings, kind);
-      this.zombies.push({ model, position: p.clone(), ...stats, path: [], timer: Math.random() * .3, flash: 0 });
+      const healthBar = createHealthBar(model.root, stats.health);
+      this.zombies.push({ model, position: p.clone(), ...stats, maxHealth: stats.health, healthBar, path: [], timer: Math.random() * .3, flash: 0 });
     }
     if (this.zombies.length !== settings.count) throw new Error('Brak dostępnych miejsc dla pełnej fali zombie.');
     this.audio.play('waveStart'); this.message(`Fala ${this.state.wave}! Celuj i broń parku.`);
@@ -231,9 +233,9 @@ export class Game {
     const forward = new Vector3(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     const right=new Vector3(Math.cos(yaw),0,-Math.sin(yaw));
     const feet=this.feet();
-    const target=feet.add(new Vector3(0,selecting?this.model.focusHeight*.63:this.model.focusHeight,0));
-    const radius=selecting?3.5:this.input.distance+(3.25-this.input.distance)*this.cameraAim;
-    const shoulder=selecting?0:this.cameraAim*.38;
+    const target=feet.add(new Vector3(0,selecting?this.model.focusHeight*.63:this.model.focusHeight+this.cameraAim*.12,0));
+    const radius=selecting?3.5:this.input.distance+(3.6-this.input.distance)*this.cameraAim;
+    const shoulder=selecting?0:this.cameraAim*1.05;
     const wanted = target.subtract(forward.scale(radius)).add(right.scale(shoulder));
     const wall = this.world.hit(target, wanted);
     const direction=wanted.subtract(target).normalize();
@@ -244,7 +246,7 @@ export class Game {
     const obstruction=this.world.hit(target,this.camera.position);
     if(obstruction?.hit)this.camera.position.copyFrom(target.add(this.camera.position.subtract(target).normalize().scale(Math.max(.18,obstruction.distance-.18))));
     const menuOffset=selecting&&innerWidth>700?1.12:0;
-    this.camera.setTarget(selecting?target.add(right.scale(menuOffset)):target.add(forward.scale(10)).add(right.scale(shoulder*.5)));
+    this.camera.setTarget(selecting?target.add(right.scale(menuOffset)):target.add(forward.scale(10)).add(right.scale(shoulder)));
     this.camera.fov=selecting?.70:.95-this.cameraAim*.18;
     for (const b of this.world.buildings) b.roof.visibility = insideBuilding(b, p) ? 0 : 1;
   }
@@ -285,6 +287,7 @@ export class Game {
       b.life -= dt;
       if (target) {
         target.health -= b.damage; target.flash = .13; this.audio.play('hit');
+        target.healthBar.update(target.health);
         if (target.health <= 0) {
           this.dropCoin(target.position); target.model.root.dispose(); this.zombies.splice(this.zombies.indexOf(target), 1);
         }

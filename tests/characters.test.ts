@@ -4,9 +4,22 @@ import { NullEngine, Ray, Scene, Vector3 } from '../src/babylon';
 import { character } from '../src/models';
 import { SKINS, type Skin } from '../src/config';
 import { angleDelta, CharacterHeading } from '../src/camera';
+import { createHealthBar } from '../src/health-bar';
 
 const engine=new NullEngine(),scene=new Scene(engine);
 after(()=>{scene.dispose();engine.dispose();});
+
+test('zombie health bars shrink from the right and are removed with their owner',()=>{
+  const model=character(scene,'zombie');
+  const bar=createHealthBar(model.root,5);
+  assert.equal(bar.fill.scaling.x,1);
+  bar.update(2);
+  assert.equal(bar.fill.scaling.x,.4);
+  assert.ok(Math.abs((bar.fill.position.x-.43*bar.fill.scaling.x)-(-.43))<.00001);
+  assert.equal(bar.root.isPickable,false);
+  bar.update(0);assert.equal(bar.root.isEnabled(),false);
+  model.root.dispose();assert.equal(bar.root.isDisposed(),true);assert.equal(bar.fill.isDisposed(),true);
+});
 test('wolf and Portos have four articulated paws; other heroes have two legs and two arms',()=>{
   for(const skin of Object.keys(SKINS) as Skin[]){
     const model=character(scene,skin),quad=skin==='wolf'||skin==='portos';
