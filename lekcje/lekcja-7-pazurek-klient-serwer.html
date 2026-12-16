@@ -1,0 +1,161 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pazurek – klient i serwer</title><style>
+*{box-sizing:border-box}body{margin:0;background:#111b30;color:#f5f7ff;font:18px system-ui}main{max-width:1000px;margin:auto;padding:20px}header,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}h1{font-size:clamp(22px,4vw,36px);margin:8px 0}button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:#ffd166;color:#17233a;cursor:pointer;font-weight:700}button.secondary{background:#304563;color:white}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid cyan}#stage{position:relative;overflow:hidden;background:linear-gradient(#263f67,#172842);border:2px solid #49638a;border-radius:24px;margin:16px 0;min-height:320px;display:grid;grid-template-columns: 35% 65%;align-items:center;padding:20px}.wolf{width:100%;max-height:270px;filter:drop-shadow(0 12px 8px #0005);animation:bob 2.4s ease-in-out infinite}.talk .jaw{animation:talk .25s alternate infinite}@keyframes talk{to{transform:translateY(4px)}}@keyframes bob{50%{transform:translateY(-8px)}}#visual{min-width:0;text-align:center}.coin{display:inline-grid;place-items:center;background:#ffd166;color:#945b00;border:5px solid #e8a82c;border-radius:50%;width:58px;height:58px;font-weight:900;animation:pop .5s both}.coin:nth-child(2){animation-delay:.2s}.coin:nth-child(3){animation-delay:.4s}@keyframes pop{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}.node{display:inline-block;background:#47cba1;color:#10273a;padding:10px;border-radius:12px;margin:4px;font-weight:bold;animation:pop .4s both}.arrow{color:#ffd166;font-size:26px}.terminal{background:#0b1424;border-radius:12px;padding:16px;text-align:left;font:clamp(12px,2.4vw,18px) monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ef0b9}.bad{color:#ff8585}.good{color:#79e6ad}.panel{background:#20314e;padding:20px;border-radius:18px;margin:12px 0}h2{margin:0 0 10px;color:#ffd166}p{line-height:1.55;margin:8px 0}.progress{height:8px;background:#334968;border-radius:10px;overflow:hidden}.progress div{height:100%;background:#60dfb1;transition:width .4s}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#feedback{min-height:28px;color:#9ceacb;margin-top:10px}small{color:#b4c6df}#counter{font-weight:bold} @media(max-width:600px){#stage{grid-template-columns:32% 68%;padding:8px;min-height:240px}.node{font-size:12px;padding:6px}.coin{width:40px;height:40px}.panel{padding:14px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}select{font:inherit;background:#20314e;color:white;border:1px solid #7691b4;border-radius:10px;padding:12px;max-width:100%}#intro{margin-top:24px;padding:30px;text-align:center}#intro .choices{justify-content:center}#intro label{display:block;margin:20px 0 8px}#intro h2{font-size:30px} [hidden]{display:none!important}@media(max-width:480px){main{padding:10px}#stage{grid-template-columns:1fr;min-height:0}.wolf{max-height:120px}#intro{padding:16px}.controls button{padding:10px 12px}#visual{overflow-wrap:anywhere}button{max-width:100%}}
+</style>
+<style>.scenegrid{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.tile{background:#304866;border:1px solid #718aab;border-radius:14px;padding:13px;min-width:100px;flex:1;animation:pop .45s both}.tile b{display:block;color:#ffd166;font-size:clamp(12px,2vw,18px)}.emoji{font-size:clamp(30px,5vw,58px);display:block}.tile small{display:block;font-size:12px}.flow{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0}.packet{display:inline-block;background:#ffd166;color:#17233a;padding:7px 12px;border-radius:20px;font-weight:bold;animation:travel 1.8s ease-in-out infinite alternate}@keyframes travel{from{transform:translateX(-22px)}to{transform:translateX(22px)}}.game{background:#152c32;border:3px solid #60dfb1;border-radius:15px;padding:14px}.gamefield{background:repeating-linear-gradient(45deg,#244b43,#244b43 20px,#29554a 20px,#29554a 40px);padding:24px;border-radius:10px;font-size:32px}.score{color:#ffd166;font-weight:bold}.kitchen{background:#493b35}.db{border-radius:24px 24px 14px 14px;background:#315b57}.step{animation:pop .5s both}.step:nth-child(2){animation-delay:.4s}.step:nth-child(3){animation-delay:.8s}.step:nth-child(4){animation-delay:1.2s}</style><style>.twoview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.twoview .game{padding:9px}.twoview .gamefield{padding:14px 5px;font-size:clamp(16px,3vw,27px);white-space:nowrap;overflow:hidden}.twoview .score{font-size:clamp(12px,2vw,17px)}.correct{background:#60dfb1;color:#10273a;opacity:1!important}#feedback.retry{color:#ffd166}.tile{min-width:80px}.terminal{margin-top:10px}.scenegrid+.scenegrid{margin-top:10px}.choices button{overflow-wrap:anywhere;max-width:100%;text-align:left} @media(max-width:600px){.twoview .gamefield{font-size:16px;padding:12px 1px}.twoview .game{padding:5px}.tile{min-width:55px}.terminal{font-size:12px}.arrow{font-size:18px}}</style></head><body><main><header><div><small>COIN HUNTERS • AKADEMIA PROGRAMISTÓW</small><h1>🐾 Pazurek odkrywa multiplayer</h1></div><button id="sound" class="secondary" hidden>🔇 Wyłącz lektora</button></header><section id="intro" class="panel"><h2>🐺 Witaj w akademii Pazurka!</h2><p>Zbuduj wspólny świat Coin Hunters. Poznaj klientów, serwer oraz uczciwe zasady gry!</p><label for="voice">Wybierz głos Pazurka</label><select id="voice"><option value="">Domyślny polski głos</option></select><div class="choices"><button id="preview" class="secondary">🔊 Posłuchaj głosu</button><button id="start">Rozpocznij prezentację →</button></div><p><small id="voiceinfo">Lista głosów zależy od przeglądarki i systemu.</small></p></section><section id="presentation" hidden><div class="progress"><div id="bar"></div></div><div id="stage"><svg class="wolf" viewBox="0 0 240 260" role="img" aria-label="Pazurek, szary wilk w bluzie programisty"><path d="M65 225 Q8 220 22 174 Q40 204 75 188" fill="#8795ac" stroke="#111b30" stroke-width="5"/><path d="M65 250 L68 178 Q120 143 174 178 L192 250Z" fill="#df833d" stroke="#111b30" stroke-width="5"/><path d="M91 180 L120 210 151 180" fill="none" stroke="#ffd166" stroke-width="7"/><path d="M56 96 L42 15 104 56 139 56 200 15 187 101" fill="#8795ac" stroke="#111b30" stroke-width="5"/><path d="M59 40 L87 65 67 83 M181 40 L153 65 174 83" fill="#e6a5a6"/><path d="M54 83 Q120 35 186 83 L208 125 181 121 196 150 153 176 120 186 85 176 44 150 59 121 32 125Z" fill="#a9b5c8" stroke="#111b30" stroke-width="5"/><path d="M66 131 Q89 111 120 143 Q150 111 174 131 L152 170 120 181 88 170Z" fill="#edf2fa"/><ellipse cx="89" cy="110" rx="13" ry="17" fill="white"/><ellipse cx="151" cy="110" rx="13" ry="17" fill="white"/><circle cx="93" cy="113" r="7" fill="#17233a"/><circle cx="147" cy="113" r="7" fill="#17233a"/><path d="M106 137 Q120 130 134 137 Q131 149 120 151 Q109 149 106 137" fill="#17233a"/><path class="jaw" d="M106 158 Q120 171 134 158" stroke="#17233a" stroke-width="4" fill="none"/><text x="120" y="239" text-anchor="middle" fill="white" font-size="17" font-weight="bold">PAZUREK</text></svg><div id="visual"></div></div><div class="panel"><h2 id="title"></h2><p id="story"></p><div id="choices" class="choices"></div><div id="feedback" role="status"></div></div><div class="controls"><button id="prev" class="secondary">← Wstecz</button><button id="replay" class="secondary">↻ Powtórz lektora</button><button id="settings" class="secondary">Głos</button><span id="counter"></span><button id="next">Dalej →</button></div><p><small>Lektor korzysta z głosów systemowych przeglądarki. Wszystkie demonstracje są symulacjami, bez prawdziwego serwera. Najlepiej otworzyć w Chrome lub Edge.</small></p></section></main>
+<script>
+const scenes=[{"title": "1. Misja: wspólna wyprawa po monety", "story": "Cześć! Jestem Pazurek. Dotąd mogliśmy zbierać monety sami. Dziś dowiemy się, jak sprawić, by dwie osoby grały w tym samym świecie Coin Hunters. Poznamy klienta, serwer i wspólny stan gry.", "visual": "<div class=\"twoview\"><div class=\"game\"><div class=\"score\">Pazurek · 0 pkt</div><div class=\"gamefield\">🐺　🪙　🐱</div></div><div class=\"game\"><div class=\"score\">Kolega · 0 pkt</div><div class=\"gamefield\">🐺　🪙　🐱</div></div></div>", "choices": [], "after": null, "result": "", "correct": 0, "wrong": ""}, {"title": "2. Gra lokalna a sieciowa", "story": "W grze lokalnej Twój program sam liczy punkty i rysuje świat. Dwie osobno uruchomione kopie nie wiedzą o sobie. W grze online gracze muszą wymieniać informacje. Sprawdź, co się stanie, gdy zbierzesz monetę w jednej lokalnej grze.", "visual": "<div class=\"twoview\"><div class=\"game\"><div class=\"score\">Pazurek · 0 pkt</div><div class=\"gamefield\">🐺　🪙</div></div><div class=\"game\"><div class=\"score\">Kolega · 0 pkt</div><div class=\"gamefield\">🐱　🪙</div></div></div>", "choices": ["Zbierz monetę lokalnie"], "after": "<div class=\"twoview\"><div class=\"game\"><div class=\"score\">Pazurek · 1 pkt</div><div class=\"gamefield\">🐺　✨</div></div><div class=\"game\"><div class=\"score\">Kolega · 0 pkt</div><div class=\"gamefield\">🐱　🪙</div></div></div>", "result": "Moneta zniknęła tylko u Pazurka. Kolega ma osobny świat.", "correct": 0, "wrong": ""}, {"title": "3. Klient i serwer", "story": "Klient to program, z którego korzysta gracz, na przykład gra w przeglądarce. Serwer to program, który obsługuje klientów. Może działać na innym komputerze albo na tym samym. Klient wysyła informacje, serwer je przetwarza i może odesłać odpowiedź.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div><span class=\"arrow\">⇄</span><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Wspólny stan gry</small></div></div>", "choices": ["Połącz klienta"], "after": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Połączony</small></div><span class=\"arrow\">⇄</span><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>1 połączony klient</small></div></div><div class=\"flow\"><span class=\"packet\">Połączono ✓</span></div>", "result": "Pazurek nawiązał połączenie z serwerem.", "correct": 0, "wrong": ""}, {"title": "4. Co robi klient?", "story": "Klient odczytuje klawiaturę, rysuje postacie, pokazuje wynik i wysyła informacje o działaniach gracza. Które zadanie jest typowe dla klienta?", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div><div class=\"tile \"><span class=\"emoji\">🎮</span><b>Klawiatura</b><small></small></div><div class=\"tile \"><span class=\"emoji\">🖼️</span><b>Ekran</b><small></small></div></div>", "choices": ["Arbitraż dla wszystkich graczy", "Wyświetlanie planszy i obsługa klawiatury", "Przechowywanie jedynego prawdziwego wyniku"], "after": null, "result": "Tak! Klient odpowiada przede wszystkim za interakcję z graczem.", "correct": 1, "wrong": "Pomyśl, która czynność dzieje się bezpośrednio na ekranie gracza."}, {"title": "5. Co robi serwer?", "story": "Serwer zarządza połączeniami i może pilnować reguł gry. W Coin Hunters chcemy, aby to on decydował, czy moneta jest jeszcze dostępna. Wskaż jego zadanie.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Wspólny stan gry</small></div><div class=\"tile \"><span class=\"emoji\">📋</span><b>Reguły gry</b><small></small></div><div class=\"tile \"><span class=\"emoji\">🪙</span><b>Monety</b><small></small></div></div>", "choices": ["Sprawdza, czy moneta już została zebrana", "Odczytuje klawisz na komputerze Pazurka", "Rysuje przycisk na monitorze kolegi"], "after": null, "result": "Dokładnie. Serwer sprawdza działania i rozsyła ich wynik.", "correct": 0, "wrong": "Zadanie serwera powinno dotyczyć wspólnego świata."}, {"title": "6. Wiele klientów, jeden serwer", "story": "Każdy gracz uruchamia własnego klienta. Serwer może utrzymywać połączenia z wieloma klientami jednocześnie. Dzięki temu wszyscy mogą należeć do jednej rozgrywki.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>1 gracz</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div></div>", "choices": ["Dołącz kolejnych graczy"], "after": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>3 graczy</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Klient</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Kuba</b><small>Klient</small></div></div>", "result": "Trzy odrębne programy klienta komunikują się z jednym serwerem.", "correct": 0, "wrong": ""}, {"title": "7. Klient–serwer czy Peer-to-Peer?", "story": "W architekturze klient–serwer gracze komunikują się z centralnym programem obsługującym grę. W modelu Peer-to-Peer, czyli P2P, urządzenia mogą komunikować się ze sobą bez centralnego serwera rozgrywki. P2P może nadal potrzebować usług pomocniczych, np. do odnalezienia graczy.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Wspólny stan gry</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div><span class=\"arrow\">↕</span><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Klient</small></div></div>", "choices": ["Zobacz wariant P2P"], "after": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Peer</small></div><span class=\"arrow\">⇄</span><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Peer</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Kuba</b><small>Peer komunikuje się z innymi</small></div></div>", "result": "W P2P gracze wymieniają informacje bezpośrednio; uzgodnienie reguł może być trudniejsze.", "correct": 0, "wrong": ""}, {"title": "8. Serwer dedykowany a host", "story": "Serwer dedykowany działa niezależnie od klientów, na przykład w chmurze. Host to gracz, którego urządzenie uruchamia również serwer gry. Jeśli host zamknie grę, rozgrywka może się przerwać, chyba że przewidziano migrację hosta. Którą opcję wybierzesz, żeby gra nie zależała od tego, czy Pazurek jest online?", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">☁️</span><b>Serwer dedykowany</b><small>Niezależny</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Host</b><small>Gra + serwer</small></div></div>", "choices": ["Host na komputerze Pazurka", "Serwer dedykowany"], "after": null, "result": "Tak, dedykowany serwer może działać po wyjściu Pazurka.", "correct": 1, "wrong": "Host może zakończyć działanie serwera razem ze swoją grą."}, {"title": "9. Dołączanie do rozgrywki", "story": "Klient najpierw łączy się z serwerem. Następnie wysyła prośbę o dołączenie do pokoju gry. Serwer przydziela identyfikator gracza i wysyła aktualny stan świata: pozycje, punkty i dostępne monety.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Niepołączona</small></div><span class=\"arrow\">→</span><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Pokój: Las</small></div></div>", "choices": ["Dołącz do pokoju Las"], "after": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>ID: gracz-2</small></div><span class=\"arrow\">⇄</span><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Pokój: Las · 2 graczy</small></div></div><div class=\"terminal\">JOIN → room: Las<br>WELCOME ← id: gracz-2</div>", "result": "Mila otrzymała własne ID i stan gry.", "correct": 0, "wrong": ""}, {"title": "10. Wspólny stan świata", "story": "Stan gry to informacje opisujące aktualną sytuację: kto gra, gdzie stoi, ile ma punktów i które monety istnieją. Serwer rozsyła aktualizacje, żeby widoki graczy były zgodne. Teraz Pazurek zbierze monetę ze wspólnej planszy.", "visual": "<div class=\"twoview\"><div class=\"game\"><div class=\"score\">Pazurek · 0 pkt</div><div class=\"gamefield\">🐺　🪙　🐱</div></div><div class=\"game\"><div class=\"score\">Kolega · 0 pkt</div><div class=\"gamefield\">🐺　🪙　🐱</div></div></div>", "choices": ["Pazurek zbiera monetę"], "after": "<div class=\"twoview\"><div class=\"game\"><div class=\"score\">Pazurek · 1 pkt</div><div class=\"gamefield\">🐺　✨　🐱</div></div><div class=\"game\"><div class=\"score\">Kolega · 0 pkt</div><div class=\"gamefield\">🐺　✨　🐱</div></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Moneta C1 usunięta; Pazurek +1</small></div></div>", "result": "Obie plansze pokazują zniknięcie tej samej monety. Punkt otrzymuje tylko Pazurek.", "correct": 0, "wrong": ""}, {"title": "11. Wyścig o jedną monetę", "story": "Pazurek i Mila wysyłają prośbę zebrania tej samej monety. Serwer autorytatywny rozstrzyga, czy działanie jest zgodne z regułami. Przyjmijmy, że prośba Mili została przyjęta jako pierwsza i jest poprawna. Co powinien zrobić serwer z prośbą Pazurka?", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Zbierz C1</small></div><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>C1 już zebrana</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>C1 przyznana</small></div></div>", "choices": ["Dać obojgu dodatkowy punkt", "Odrzucić drugą prośbę", "Stworzyć drugą monetę"], "after": "<div class=\"twoview\"><div class=\"game\"><div class=\"score\">Pazurek · 0 pkt</div><div class=\"gamefield\">🐺　✨　🐱</div></div><div class=\"game\"><div class=\"score\">Kolega · 1 pkt</div><div class=\"gamefield\">🐺　✨　🐱</div></div></div>", "result": "Brawo! Moneta może zostać zebrana tylko raz. Autorytatywny serwer ustala wynik.", "correct": 1, "wrong": "Jedna moneta powinna dać punkt tylko jednemu graczowi."}, {"title": "12. Wyjście gracza i awaria serwera", "story": "Kiedy gracz wychodzi albo traci połączenie, serwer może usunąć jego postać po wykryciu rozłączenia. Jeśli przestanie działać sam serwer, inni gracze tracą połączenie z tym światem. Klient powinien pokazać komunikat i umożliwić ponowne połączenie.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Online</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Klient</small></div></div>", "choices": ["Zasymuluj awarię"], "after": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">⚠️</span><b>Serwer offline</b><small>Brak odpowiedzi</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Rozłączony</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Rozłączona</small></div></div>", "result": "Klienci nie mogą dalej uzgadniać wspólnego stanu z niedziałającym serwerem.", "correct": 0, "wrong": ""}, {"title": "13. Misja końcowa", "story": "Projektujesz Coin Hunters online. Która z poniższych architektur najlepiej zapewni jedną wspólną punktację i uczciwe zbieranie monet?", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🏆</span><b>Misja</b><small>Wspólny świat i uczciwa gra</small></div></div>", "choices": ["Każdy gracz sam ustala wynik", "Klienci rysują grę, serwer sprawdza działania i aktualizuje stan", "Każdy klient losuje własne monety niezależnie"], "after": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Wspólny stan i reguły</small></div></div><div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Pazurek</b><small>Klient</small></div><div class=\"tile \"><span class=\"emoji\">💻</span><b>Mila</b><small>Klient</small></div></div>", "result": "Świetnie! Wiesz już, jak podzielić obowiązki między klienta i serwer.", "correct": 1, "wrong": "Potrzebujemy jednego źródła prawdy o wspólnej rozgrywce."}, {"title": "14. Podsumowanie", "story": "Klient obsługuje gracza. Serwer może pilnować reguł i synchronizować stan. Wielu klientów łączy się z jednym serwerem. Wiesz już, dlaczego warto mieć autorytatywny serwer w Coin Hunters. W następnej lekcji zajmiemy się przesyłaniem informacji między komputerami.", "visual": "<div class=\"scenegrid\"><div class=\"tile \"><span class=\"emoji\">💻</span><b>Klient</b><small></small></div><div class=\"tile \"><span class=\"emoji\">🌐</span><b>Sieć</b><small></small></div><div class=\"tile \"><span class=\"emoji\">🖥️</span><b>Serwer</b><small>Wspólny stan gry</small></div></div><h3>Misja ukończona! 🐾</h3>", "choices": [], "after": null, "result": "", "correct": 0, "wrong": ""}];
+let i=0,audio=true,demonstrated={},utterance=null,voices=[];const $=id=>document.getElementById(id);const supported='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+function loadVoices(){if(!supported)return;const previous=$('voice').value;voices=speechSynthesis.getVoices();const pl=voices.filter(v=>v.lang.toLowerCase().startsWith('pl'));$('voice').replaceChildren(new Option('Domyślny polski głos',''));for(const v of pl)$('voice').add(new Option(v.name,v.voiceURI));if(pl.some(v=>v.voiceURI===previous))$('voice').value=previous;$('voiceinfo').textContent=pl.length?`Dostępne polskie głosy: ${pl.length}.`:'Nie wykryto polskich głosów. Możesz użyć domyślnego głosu lub doinstalować polski pakiet językowy.';}
+function stop(){utterance=null;if(supported)speechSynthesis.cancel();$('stage').classList.remove('talk')}
+function speak(t,preview=false){stop();if((!audio&&!preview)||!supported)return;const u=new SpeechSynthesisUtterance(t);utterance=u;u.lang='pl-PL';u.rate=.95;const v=voices.find(v=>v.voiceURI===$('voice').value)||voices.find(v=>v.lang.toLowerCase().startsWith('pl'));if(v)u.voice=v;u.onstart=()=>{if(utterance===u)$('stage').classList.add('talk')};u.onend=u.onerror=()=>{if(utterance===u)$('stage').classList.remove('talk')};speechSynthesis.speak(u)}
+function render(){const s=scenes[i];$('title').textContent=s.title;$('story').textContent=s.story;$('visual').innerHTML=demonstrated[i]&&s.after?s.after:s.visual;$('feedback').textContent=demonstrated[i]?s.result||'':'';$('choices').replaceChildren();if(s.choices.length){s.choices.forEach((choice,n)=>{const b=document.createElement('button');b.textContent=choice;b.className=s.choices.length>1?'secondary':'';if(demonstrated[i]&&s.choices.length>1){b.disabled=true;if(n===s.correct)b.className='correct'}b.onclick=()=>{if(n!==s.correct){$('feedback').textContent=s.wrong||'Spróbuj jeszcze raz!';$('feedback').classList.add('retry');speak($('feedback').textContent);return}demonstrated[i]=true;render();speak(s.result||s.story)};$('choices').append(b)})}$('feedback').classList.remove('retry');$('bar').style.width=(i+1)/scenes.length*100+'%';$('counter').textContent=`${i+1} / ${scenes.length}`;$('prev').disabled=i===0;$('next').disabled=false;$('next').textContent=i===scenes.length-1?'Od nowa ↻':'Dalej →'}
+function go(n){stop();i=n;render();speak(scenes[i].story)}
+function openPresentation(){ $('intro').hidden=true;$('presentation').hidden=false;$('sound').hidden=false;go(i); }
+$('start').onclick=openPresentation;$('preview').onclick=()=>speak('Cześć! Jestem Pazurek. Dzisiaj odkryjemy, jak zbudować wspólną rozgrywkę Coin Hunters!',true);$('settings').onclick=()=>{stop();$('presentation').hidden=true;$('sound').hidden=true;$('intro').hidden=false; $('start').textContent='Wróć do prezentacji →';loadVoices()};
+$('next').onclick=()=>{if(i===scenes.length-1){demonstrated={};go(0)}else go(i+1)};$('prev').onclick=()=>go(Math.max(0,i-1));$('replay').onclick=()=>{audio=true;$('sound').textContent='🔇 Wyłącz lektora';speak(scenes[i].story)};$('sound').onclick=()=>{if(!supported){$('feedback').textContent='Ta przeglądarka nie obsługuje lektora.';return}audio=!audio;$('sound').textContent=audio?'🔇 Wyłącz lektora':'🔊 Włącz lektora';if(audio)speak(scenes[i].story);else stop()};
+if(supported){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}else{$('voiceinfo').textContent='Ta przeglądarka nie obsługuje lektora. Prezentacja nadal działa.';$('preview').disabled=true;$('voice').disabled=true;$('replay').disabled=true;}render();
+</script>
+<script>
+/** Copy this module beside an external tutorial. No learner data is exchanged. */
+function createTutorialBridge({
+  allowedParentOrigins,
+  total,
+  onAttempt = () => {},
+}) {
+  if (!Number.isInteger(total) || total < 1 || total > 10000)
+    throw new Error("Invalid tutorial total");
+  const allowed = new Set(
+    allowedParentOrigins.map((value) => new URL(value).origin),
+  );
+  let challenge = null;
+  let parentOrigin = null;
+  let finished = false;
+  const steps = new Set();
+  const send = (type, fields = {}) => {
+    if (challenge && parentOrigin)
+      window.parent.postMessage(
+        {
+          protocol: "bobr-tutorial",
+          version: 1,
+          type,
+          challenge,
+          ...fields,
+        },
+        parentOrigin,
+      );
+  };
+  const progress = () => send("progress", { completed: steps.size, total });
+  const receive = (event) => {
+    const data = event.data;
+    if (
+      window.parent === window ||
+      event.source !== window.parent ||
+      !allowed.has(event.origin) ||
+      !data ||
+      data.protocol !== "bobr-tutorial" ||
+      data.version !== 1 ||
+      data.type !== "init" ||
+      typeof data.challenge !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        data.challenge,
+      )
+    )
+      return;
+    if (challenge !== data.challenge) {
+      challenge = data.challenge;
+      parentOrigin = event.origin;
+      steps.clear();
+      finished = false;
+      onAttempt();
+    }
+    send("ready");
+    progress();
+    if (finished) send("complete");
+  };
+  window.addEventListener("message", receive);
+  return {
+    mark(step) {
+      if (!Number.isInteger(step) || step < 0 || step >= total)
+        throw new Error("Invalid tutorial step");
+      steps.add(step);
+      progress();
+    },
+    finish() {
+      if (steps.size !== total) return false;
+      finished = true;
+      send("complete");
+      return true;
+    },
+    destroy() {
+      window.removeEventListener("message", receive);
+    },
+  };
+}
+
+/* Shared adapter for the three Pazurek presentations. Loaded after the classic lesson script. */
+(() => {
+  const next = document.getElementById('next');
+  const feedback = document.getElementById('feedback');
+  const presentation = document.getElementById('presentation');
+  const originalRender = render;
+  const visited = new Set();
+  const embedded = window.parent !== window;
+  let bridge = null, finished = false, connected = !embedded;
+  const status = document.createElement('p');
+  status.id = 'bobr-progress';
+  status.setAttribute('role', 'status');
+  status.style.cssText = 'color:#b4c6df;font-size:14px;overflow-wrap:anywhere';
+  feedback.after(status);
+  function sync() {
+    if (!presentation.hidden && (!scenes[i].choices.length || demonstrated[i])) {
+      if (!visited.has(i)) { visited.add(i); bridge?.mark(i); }
+    }
+    const missing = scenes.map((_, n) => n).filter(n => !visited.has(n));
+    status.textContent = `Ukończone slajdy: ${visited.size} / ${scenes.length}`;
+    const pending = scenes[i].choices.length > 0 && !demonstrated[i];
+    next.disabled = pending;
+    if (pending && !presentation.hidden) {
+      status.textContent += ` • Najpierw wykonaj ćwiczenie, aby przejść dalej.`;
+    }
+    if (i === scenes.length - 1) {
+      next.textContent = finished ? 'Ukończono ✓' : 'Zakończ prezentację ✓';
+      next.disabled = pending || finished || missing.length > 0 || !connected;
+      if (missing.length && !presentation.hidden) status.textContent += ` • Wróć do slajdów: ${missing.map(n => n+1).join(', ')} i uruchom demonstracje.`;
+    }
+    if (finished) feedback.textContent = embedded ? 'Prezentacja ukończona. Wróć do Bobra i przejdź do zadań.' : 'Prezentacja ukończona. Brawo!';
+  }
+  render = function () { originalRender(); sync(); };
+  next.onclick = () => {
+    if (scenes[i].choices.length && !demonstrated[i]) return;
+    if (i !== scenes.length - 1) { go(i + 1); return; }
+    if (finished || visited.size !== scenes.length || !connected) return;
+    if (bridge && !bridge.finish()) return;
+    finished = true; stop(); sync();
+  };
+  function reset() {
+    connected = true;
+    stop(); visited.clear(); demonstrated = {}; finished = false; i = 0;
+    presentation.hidden = true;
+    document.getElementById('intro').hidden = false;
+    document.getElementById('sound').hidden = true;
+    document.getElementById('start').textContent = 'Rozpocznij prezentację →';
+    render();
+  }
+  render();
+  // file:// standalone needs no ES module or parent communication.
+  if (location.protocol === 'file:' && !embedded) return;
+  Promise.resolve({createTutorialBridge}).then(({createTutorialBridge}) => {
+    bridge = createTutorialBridge({
+      allowedParentOrigins: ['https://bobr-uczy.vercel.app', 'http://localhost:3005', 'http://localhost:3015'],
+      total: scenes.length,
+      onAttempt: reset
+    });
+    for (const n of visited) bridge.mark(n);
+    sync();
+  }).catch(() => {
+    if (embedded) status.textContent = 'Nie udało się połączyć z Bobrem. Odśwież prezentację.';
+  });
+})();
+
+</script>
+</body></html>
