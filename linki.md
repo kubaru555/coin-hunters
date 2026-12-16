@@ -4,6 +4,8 @@ Na wspólnej tablicy uczestnicy mogą zgłaszać pomysły na monety, plansze i z
 
 ### Wersja pokazowa online
 
-**Gra:** https://kubaru555.github.io/coin-hunters/
+**Gra:** https://coin-hunters.onrender.com/
+
+**Gra w wersji 3d:** https://coin-hunters-3d.onrender.com/
 
 **Kod źródłowy:** https://github.com/kubaru555/coin-hunters
