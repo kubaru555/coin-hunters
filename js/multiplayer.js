@@ -15,9 +15,10 @@ const multiplayer = (() => {
   const teamColor = { red: '#ff7279', blue: '#7fcaff' };
   const results = { won: 'Park uratowany!', lost: 'Zombie wygrały tę rundę.', red: 'Wygrywają czerwoni!',
     blue: 'Wygrywają niebiescy!', draw: 'Remis.' };
-  const activeStage = stage => ['wave', 'break', 'exploring', 'battle'].includes(stage);
+  const activeStage = stage => ['wave', 'break', 'exploring', 'battle', 'results'].includes(stage);
   let active = false, roomId, state, previous, receivedAt, rooms = [], menuOpen = false;
-  let watchId, lastSent = -Infinity, lastRoster = '', lastShop = '', waiting = false, status = '';
+  let watchId, lastSent = -Infinity, lastRoster = '', lastShop = '', shownEliminations = 0, waiting = false, status = '';
+  let arenaMap;
   let camera = { x: 0, y: 0 };
   const own = () => state?.members.find(member => member.id === socket?.id);
   const canControl = () => active && activeStage(state?.stage) && own()?.status === 'alive' && !menuOpen && !document.hidden;
@@ -61,6 +62,8 @@ const multiplayer = (() => {
     roomId = state = previous = watchId = undefined;
     waiting = menuOpen = false;
     lastRoster = lastShop = '';
+    shownEliminations = 0;
+    ui('round-eliminations').replaceChildren();
     ui('room-chat-log').replaceChildren();
     ui('room-chat').open = false;
     releaseControls();
@@ -134,6 +137,13 @@ const multiplayer = (() => {
     panel.hidden = !active;
     const playing = activeStage(state?.stage);
     boardPanel.hidden = toolbar.hidden = active && !playing;
+    const finished = active && state?.stage === 'results';
+    const kills = active && playing ? state.eliminations : [];
+    ui('round-report').hidden = !finished && !kills.length;
+    ui('round-result').hidden = !finished;
+    ui('elimination-report').hidden = !kills.length;
+    if (finished) setText(ui('round-result'), results[state.result]);
+    renderEliminations(kills);
     if (!active) {
       menu.hidden = true;
       ui('game-status').hidden = false;
@@ -161,7 +171,7 @@ const multiplayer = (() => {
     if (!player) return;
     const lobby = state.stage === 'lobby';
     const host = state.host === player.id;
-    const observing = playing && player.status !== 'alive' && player.status !== 'down';
+    const observing = playing && player.status !== 'alive' && (finished || player.status !== 'down');
     const nextWave = state.stage === 'break';
     const ready = ui('room-ready');
     setText(ui('room-title'), state.name + ' · ' + multiplayerModes[state.mode]);
@@ -176,7 +186,6 @@ const multiplayer = (() => {
     ready.disabled = (nextWave && player.world !== 'earth') || presence.skinPending;
     setText(ready, player.ready ? 'Cofnij gotowość' : nextWave ? 'Gotowy na kolejną falę' : 'Gotowy');
     let phase = labels[state.stage];
-    if (state.stage === 'results') phase = results[state.result];
     if (lobby) phase = state.mode === 'teams' && state.members.length < 2
       ? 'Do walki potrzeba przynajmniej dwóch graczy.' : 'Gra zacznie się, gdy wszyscy będą gotowi.';
     if (nextWave) phase = 'Wróćcie na ziemię i zgłoście gotowość do następnej fali.';
@@ -184,7 +193,8 @@ const multiplayer = (() => {
       + ' s' + (player.rescue ? ' · ' + Math.round(player.rescue * 100) + '%' : '');
     if (observing) phase = state.mode === 'teams'
       ? 'Obserwujesz mecz. Zagrasz w rewanżu.' : 'Obserwujesz. Zagrasz od następnej fali.';
-    setText(ui('room-phase'), phase);
+    ui('room-phase').hidden = finished;
+    if (!finished) setText(ui('room-phase'), phase);
 
     const roster = state.members.map(member => [member.id, member.ready, member.status, member.team, member.world]);
     const rosterKey = JSON.stringify([state.host, state.stage, roster]);
@@ -208,7 +218,7 @@ const multiplayer = (() => {
 
     const clock = Math.ceil(state.remaining / 1000);
     const matchInfo = state.mode === 'coop' ? 'Fala ' + state.wave + '/5 · Zombie: ' + state.zombies.length
-      : state.mode === 'teams' ? Math.floor(clock / 60) + ':' + String(clock % 60).padStart(2, '0')
+      : state.mode === 'teams' ? (finished ? 'Runda zakończona' : Math.floor(clock / 60) + ':' + String(clock % 60).padStart(2, '0'))
       : player.world === 'sky' ? 'Niebo' : 'Ziemia';
     setText(hud, matchInfo + ' | ' + '♥'.repeat(player.health) + '♡'.repeat(5 - player.health)
       + (state.mode === 'teams' ? '' : ' | Monety: ' + player.coins) + ' | ' + weapons[player.weapon].name);
@@ -231,6 +241,26 @@ const multiplayer = (() => {
       }));
     }
     if (!status && !presence.joined) showMessage('Łączenie z serwerem…');
+  }
+
+  function renderEliminations(kills) {
+    const list = ui('round-eliminations');
+    if (kills.length < shownEliminations) {
+      list.replaceChildren();
+      shownEliminations = 0;
+    }
+    if (kills.length === shownEliminations) return;
+    for (const { attacker, victim } of kills.slice(shownEliminations)) {
+      const row = element('li', '');
+      const name = element('strong', attacker.nick);
+      name.className = 'elimination-' + attacker.team;
+      const target = element('strong', victim.nick);
+      target.className = 'elimination-' + victim.team;
+      row.append(name, ' → ', target);
+      list.append(row);
+    }
+    shownEliminations = kills.length;
+    list.scrollTop = list.scrollHeight;
   }
 
   function release() {
@@ -259,7 +289,7 @@ const multiplayer = (() => {
     socket.volatile.emit('room:input', { roomId,
       x: Number(direction.has('right')) - Number(direction.has('left')),
       y: Number(direction.has('down')) - Number(direction.has('up')),
-      angle, fire: pointer.down, use: pressedKeys.has('e'),
+      angle, fire: state.stage !== 'results' && pointer.down, use: pressedKeys.has('e'),
     });
   }
 
@@ -294,23 +324,67 @@ const multiplayer = (() => {
     context.restore();
   }
 
-  function arena() {
-    context.fillStyle = '#263d3d';
-    context.fillRect(0, 0, 960, 512);
-    context.fillStyle = '#944b5244';
-    context.fillRect(0, 0, 144, 512);
-    context.fillStyle = '#40759855';
-    context.fillRect(816, 0, 144, 512);
-    for (const obstacle of worlds.arena.obstacles) {
-      context.fillStyle = '#102025';
-      context.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h + 4);
-      context.fillStyle = '#58716b';
-      context.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+  function createArenaMap() {
+    const canvas = document.createElement('canvas');
+    const { width, height, obstacles } = worlds.arena;
+    Object.assign(canvas, { width, height });
+    const art = canvas.getContext('2d');
+    art.fillStyle = '#304e3c';
+    art.fillRect(0, 0, width, height);
+    art.fillStyle = '#787867';
+    for (const y of [26, 176, 304, 454]) art.fillRect(0, y, width, 32);
+    art.fillRect(404, 0, 152, height);
+    const random = seededRandom(2217);
+    for (let i = 0; i < 260; i++) {
+      const x = Math.floor(random() * width / 2), y = Math.floor(random() * height);
+      art.fillStyle = i % 2 ? '#f5e1a31a' : '#0a211d33';
+      art.fillRect(x, y, 4, 2);
+      art.fillRect(width - x - 4, y, 4, 2);
     }
+    for (const [x, color, label] of [[22, '#9d4c50', 'CZERWONI'], [866, '#426c91', 'NIEBIESCY']]) {
+      art.fillStyle = color;
+      art.fillRect(x, 68, 72, 376);
+      art.fillStyle = '#ffffff52';
+      for (let y = 110; y < 440; y += 106) art.fillRect(x, y, 72, 2);
+      art.fillStyle = '#fff3d4';
+      art.font = 'bold 12px system-ui';
+      art.textAlign = 'center';
+      art.fillText(label, x + 36, 61);
+    }
+    for (const { x, y, w, h, kind } of obstacles) {
+      art.fillStyle = '#172d28';
+      art.fillRect(x, y, w, h);
+      if (kind === 'fountain') {
+        art.fillStyle = '#b2bdab';
+        art.fillRect(x + 3, y + 3, w - 6, h - 9);
+        art.fillStyle = '#285a75';
+        art.fillRect(x + 9, y + 9, w - 18, h - 21);
+        drawOval(art, x + w / 2, y + h / 2 - 3, 17, 12, '#5dc2d7');
+        drawOval(art, x + w / 2, y + h / 2 - 9, 6, 8, '#d1f6e8');
+      } else if (kind === 'hedge') {
+        art.fillStyle = '#45784c';
+        art.fillRect(x + 3, y + 3, w - 6, h - 9);
+        for (let offset = 12; offset < w - 6; offset += 14) {
+          drawOval(art, x + offset, y + 14, 8, 8, '#6d9d59');
+          drawOval(art, x + offset, y + h - 18, 8, 9, '#578a50');
+        }
+      } else {
+        const crate = kind === 'crates';
+        art.fillStyle = crate ? '#986337' : '#9da897';
+        art.fillRect(x + 3, y + 3, w - 6, h - 9);
+        art.fillStyle = crate ? '#e2af62' : '#c5cabb';
+        for (let offset = 7; offset < h - 9; offset += crate ? 9 : 16) {
+          art.fillRect(x + 5, y + offset, w - 10, 2);
+        }
+        art.fillStyle = crate ? '#674627' : '#687d74';
+        art.fillRect(x + w / 2 - 2, y + 3, 4, h - 9);
+      }
+    }
+    return canvas;
   }
 
   function drawUseHint(player, world, id) {
-    if (!canControl() || id === 'arena') return;
+    if (!canControl() || id === 'arena' || state.stage === 'results') return;
     const x = player.x + playerSize / 2, y = player.y + playerSize / 2;
     const targets = state.members.filter(member => member.world === id && member.status === 'down')
       .map(member => ({ x: member.x + 14, y: member.y + 14, text: 'Przytrzymaj E, żeby ratować', priority: 0 }));
@@ -360,7 +434,10 @@ const multiplayer = (() => {
     context.fillRect(0, 0, board.width, board.height);
     context.save();
     context.translate(-camera.x, -camera.y);
-    if (id === 'arena') arena();
+    if (id === 'arena') {
+      arenaMap ||= createArenaMap();
+      context.drawImage(arenaMap, 0, 0);
+    }
     else {
       context.drawImage(maps[id], 0, 0);
       drawInteractions({ portal: world.portal, chests: state.chests.filter(chest => chest.world === id) },
@@ -435,7 +512,8 @@ const multiplayer = (() => {
     socket.on('rooms:list', list => { rooms = list; if (active) renderList(); });
     socket.on('room:state', snapshot => {
       if (!active || snapshot.id !== roomId) return;
-      if (state?.stage !== snapshot.stage || own()?.world !== snapshot.members.find(member => member.id === socket.id)?.world) {
+      if ((state?.stage !== snapshot.stage && snapshot.stage !== 'results')
+        || own()?.world !== snapshot.members.find(member => member.id === socket.id)?.world) {
         releaseControls();
         pointer.aiming = false;
       }
@@ -465,7 +543,7 @@ const multiplayer = (() => {
 
   updateInterface();
   return { get active() { return active; }, canControl, release, render,
-    interact() { if (canControl() && state.mode !== 'teams') request('room:interact'); },
+    interact() { if (canControl() && state.mode !== 'teams' && state.stage !== 'results') request('room:interact'); },
     skinSynced() { if (active) refresh(); },
   };
 })();

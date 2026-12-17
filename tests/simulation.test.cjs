@@ -156,8 +156,23 @@ test('teams are balanced, friendly fire is ignored, elimination wins and an unde
   ticks(match, 119, () => match.input(shooter, { ...controls, fire: true, angle: 0 }));
   assert.equal(ally.health, 5);
   assert.ok(blue.every(player => player.status === 'spectating'));
+  const result = match.snapshot();
+  assert.equal(result.result, 'red');
+  assert.deepEqual(result.eliminations.map(({ attacker, victim }) => [attacker.nick, victim.nick]),
+    blue.map(player => [shooter.nick, player.nick]));
+  const start = shooter.x;
+  const eliminatedX = blue[0].x;
+  ticks(match, 20, () => {
+    match.input(shooter, { ...controls, x: 1, fire: true });
+    match.input(blue[0], { ...controls, x: 1 });
+  });
+  assert.ok(shooter.x > start);
+  assert.equal(blue[0].x, eliminatedX);
+  assert.equal(match.snapshot().bullets.length, 0);
   assert.equal(match.snapshot().result, 'red');
+  assert.deepEqual(match.snapshot().eliminations, result.eliminations);
   assert.equal(match.rematch(), true);
+  assert.deepEqual(match.snapshot().eliminations, []);
   players.forEach(player => match.ready(player, true));
   ticks(match, 9000);
   assert.equal(match.snapshot().result, 'draw');

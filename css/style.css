@@ -58,7 +58,13 @@ h1 {
 }
 .room-list { list-style: none; padding: 0; margin: 0.75rem 0; }
 .room-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
-#room-members { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.25rem 1rem; }
+#room-members li { max-width: 34rem; border-bottom: 1px solid #54706a55; }
+.round-report { margin: 0.75rem 0; padding: 0.65rem 1rem; background: #172a2c; border-radius: 0.65rem; }
+#round-result { margin: 0; color: #ffe593; font-size: 1.15rem; font-weight: 700; }
+#elimination-report h2 { margin: 0; font-size: 0.95rem; }
+#round-eliminations { margin: 0.25rem 0 0; padding-left: 1.5rem; max-height: 5.5rem; overflow: auto; overflow-wrap: anywhere; }
+.elimination-red { color: #ff9a9d; }
+.elimination-blue { color: #a7d9ff; }
 .room-list span, #room-title, #room-chat-log { overflow-wrap: anywhere; }
 #room-chat summary { cursor: pointer; margin-bottom: 0.5rem; }
 #room-chat-log { max-height: 9rem; overflow: auto; margin: 0; }

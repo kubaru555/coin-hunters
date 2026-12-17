@@ -48,9 +48,19 @@ function activateWorld(id) {
   game.world=id; const w=activeWorld();
   worldWidth=w.width; worldHeight=w.height; obstacles=w.obstacles;
 }
+const arenaHalf = [
+  { x: 176, y: 134, w: 64, h: 44, kind: 'crates' },
+  { x: 176, y: 334, w: 64, h: 44, kind: 'crates' },
+  { x: 292, y: 86, w: 36, h: 86, kind: 'wall' },
+  { x: 292, y: 340, w: 36, h: 86, kind: 'wall' },
+  { x: 236, y: 228, w: 104, h: 56, kind: 'hedge' },
+];
 worlds.arena = { width: 960, height: 512, obstacles: [
-  { x: 450, y: 80, w: 60, h: 104 }, { x: 450, y: 328, w: 60, h: 104 },
-  { x: 240, y: 214, w: 64, h: 84 }, { x: 656, y: 214, w: 64, h: 84 },
+  ...arenaHalf,
+  ...arenaHalf.map(obstacle => ({ ...obstacle, x: 960 - obstacle.x - obstacle.w })),
+  { x: 446, y: 100, w: 68, h: 44, kind: 'wall' },
+  { x: 446, y: 368, w: 68, h: 44, kind: 'wall' },
+  { x: 440, y: 220, w: 80, h: 72, kind: 'fountain' },
 ], animals: [] };
 // Indeks przestrzenny ogranicza sprawdzanie kolizji do najbliższych przeszkód.
 for (const w of Object.values(worlds)) {

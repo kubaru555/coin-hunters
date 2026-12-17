@@ -36,7 +36,7 @@ function memberFor(profile) {
 function createMatch(mode = 'coop', random = Math.random) {
   const members = new Map();
   let stage = 'lobby', wave = 0, result = null, now = 0, deadline = 0, tick = 0, nextId = 0;
-  let zombies = [], bullets = [], coins = [], chests = [], distances = [], nextRoute = 0;
+  let zombies = [], bullets = [], coins = [], chests = [], eliminations = [], distances = [], nextRoute = 0;
   let routes = [];
   const active = () => [...members.values()].filter(alive);
   const event = (member, name, variant) => member.notify?.(name, variant);
@@ -140,7 +140,13 @@ function createMatch(mode = 'coop', random = Math.random) {
     stage = 'results';
     result = outcome;
     bullets = [];
-    for (const member of members.values()) event(member, outcome === 'lost' ? 'lost' : outcome === 'won' ? 'won' : (member.team === outcome ? 'won' : 'lost'));
+    for (const member of members.values()) {
+      if (member.status === 'down') {
+        member.status = 'spectating';
+        member.revive = null;
+      }
+      event(member, outcome === 'lost' ? 'lost' : outcome === 'won' ? 'won' : (member.team === outcome ? 'won' : 'lost'));
+    }
   }
 
   function checkOutcome() {
@@ -169,7 +175,7 @@ function createMatch(mode = 'coop', random = Math.random) {
     stage = 'lobby';
     wave = 0;
     result = null;
-    zombies = []; bullets = []; coins = []; chests = [];
+    zombies = []; bullets = []; coins = []; chests = []; eliminations = [];
     for (const member of members.values()) {
       Object.assign(member, { status: 'waiting', ready: false, coins: 0, weapon: 0, health: 0, team: null, world: null });
     }
@@ -177,7 +183,7 @@ function createMatch(mode = 'coop', random = Math.random) {
   }
 
   function input(member, value) {
-    if (!alive(member) || !['wave', 'break', 'exploring', 'battle'].includes(stage)) return;
+    if (!alive(member) || stage === 'lobby') return;
     member.input = value;
     member.inputUntil = now + 500;
   }
@@ -335,8 +341,15 @@ function createMatch(mode = 'coop', random = Math.random) {
         const shooter = members.get(bullet.owner);
         if (shooter) event(shooter, 'hit');
         const amount = weapons[bullet.weapon].damage;
-        if (stage === 'battle') damage(target, amount, 0);
-        else {
+        if (stage === 'battle') {
+          damage(target, amount, 0);
+          if (!alive(target)) {
+            eliminations.push({
+              attacker: { nick: shooter.nick, team: shooter.team },
+              victim: { nick: target.nick, team: target.team },
+            });
+          }
+        } else {
           target.health -= amount;
           target.flash = 0.12;
           if (target.health <= 0) {
@@ -353,9 +366,10 @@ function createMatch(mode = 'coop', random = Math.random) {
 
   function advance() {
     now = ++tick * step;
-    if (!['wave', 'break', 'exploring', 'battle'].includes(stage)) return;
+    if (stage === 'lobby') return;
     const players = active();
     updatePlayers(players);
+    if (stage === 'results') return;
     if (stage === 'wave' && players.length) updateZombies(players);
     const helping = stage === 'wave' ? updateRescues(players) : new Set();
     for (const member of players) {
@@ -372,6 +386,7 @@ function createMatch(mode = 'coop', random = Math.random) {
     return {
       mode, stage, wave, result, tick, time: now,
       remaining: stage === 'battle' ? Math.max(0, deadline - now) : 0,
+      eliminations: eliminations.slice(),
       members: [...members.values()].map(({ id, nick, skin, status, ready, team, world, x, y, angle, health, coins, weapon, revive, downUntil }) =>
         ({ id, nick, skin, status, ready, team, world, x, y, angle, health, coins, weapon,
           rescue: revive ? Math.min(1, (now - revive.start) / 3000) : 0,

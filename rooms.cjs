@@ -33,7 +33,7 @@ function registerRooms(io) {
         if (before !== room.match.stage) {
           listChanged();
           state(room);
-        } else if (['wave', 'break', 'exploring', 'battle'].includes(before) && ++room.frame % 2 === 0) {
+        } else if (before !== 'lobby' && ++room.frame % 2 === 0) {
           state(room, true);
         }
       }

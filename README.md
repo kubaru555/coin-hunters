@@ -36,7 +36,9 @@ przejmuje osoba najdłużej obecna w pokoju.
 - **Czerwoni kontra niebiescy:** do startu potrzeba co najmniej 2 osób.
   Serwer losuje możliwie równe drużyny. Każdy ma 5 serc i miotacz groszku.
   Wygrywa ostatnia drużyna przy życiu. Po 5 minutach meczu obie walczące
-  drużyny remisują. Pokonani i nowi gracze obserwują do rewanżu.
+  drużyny remisują. Przy planszy widać listę eliminacji z nickami obu graczy.
+  Po rundzie plansza i wynik pozostają widoczne. Ocalali mogą się nadal
+  poruszać, a pokonani obserwują do rewanżu. Ostrzał kończy się wraz z rundą.
 
 **Komunikaty** służą do wysyłania gotowych wiadomości do pokoju. **Menu**
 zwalnia sterowanie, a rozgrywka toczy się dalej. Wyjście lub wykrycie rozłączenia
