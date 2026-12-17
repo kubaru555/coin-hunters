@@ -1,7 +1,8 @@
 // Zwierzęta nie należą do walki ani listy przeszkód.
 function resetWildlife() {
   const random=seededRandom(5432);
-  for(const [id,w] of Object.entries(worlds)) {
+  for(const id of ['earth', 'sky']) {
+    const w=worlds[id];
     w.animals=[];
     const regions=id==='earth'?biomes:[{x:48,y:48,w:544,h:288,species:['ptak']}];
     for(const region of regions) for(const [index,species] of region.species.entries()) {
@@ -18,14 +19,15 @@ function resetWildlife() {
     }
   }
 }
-function updateWildlife(seconds) {
-  for(const a of activeWorld().animals) {
+function updateWildlife(seconds, id = game.world) {
+  const world = worlds[id];
+  for(const a of world.animals) {
     a.timer-=seconds;
     if(a.timer<=0) {a.moving=!a.moving;a.timer=1+Math.random()*3;a.angle=Math.random()*Math.PI*2;}
     if(!a.moving) continue;
     const x=a.x+Math.cos(a.angle)*28*seconds,y=a.y+Math.sin(a.angle)*28*seconds,r=a.region;
-    if(x<r.x+8 || y<r.y+8 || x+24>r.x+r.w-8 || y+24>r.y+r.h-8 || !canStand(x,y,24)
-      || (game.world==='earth' && buildings.some(b=>insideBuilding(b,x+12,y+12)))) {a.angle+=Math.PI*.65;continue;}
+    if(x<r.x+8 || y<r.y+8 || x+24>r.x+r.w-8 || y+24>r.y+r.h-8 || !canStandIn(world,x,y,24)
+      || (id==='earth' && buildings.some(b=>insideBuilding(b,x+12,y+12)))) {a.angle+=Math.PI*.65;continue;}
     a.x=x;a.y=y;
   }
 }

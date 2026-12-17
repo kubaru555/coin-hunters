@@ -25,16 +25,17 @@ function interact() {
   }
   updateInterface();
 }
-function drawInteractions() {
-  const w=activeWorld(),art=context;
+function drawInteractions(w = activeWorld(), id = game.world, showPortal = true) {
+  const art=context;
   for(const ch of w.chests) {
     art.fillStyle='#77502e';art.fillRect(ch.x-13,ch.y-7,26,17);
     art.fillStyle=ch.opened?'#493724':'#c68b45';art.fillRect(ch.x-13,ch.y-(ch.opened?15:9),26,9);
     art.fillStyle='#ffe18a';art.fillRect(ch.x-2,ch.y-4,4,7);
   }
+  if (!showPortal) return;
   const p=w.portal;
   drawOval(art,p.x,p.y+18,24,7,'#253b4655');drawOval(art,p.x,p.y,21,28,'#6653ae');drawOval(art,p.x,p.y,15,22,'#9bdef4');drawOval(art,p.x,p.y,9,16,'#e0f9ff');
-  art.font='bold 12px system-ui';art.textAlign='center';art.fillStyle='#172c3c';art.fillText(game.world==='earth'?'NIEBO':'ZIEMIA',p.x,p.y+40);
+  art.font='bold 12px system-ui';art.textAlign='center';art.fillStyle='#172c3c';art.fillText(id==='earth'?'NIEBO':'ZIEMIA',p.x,p.y+40);
 }
 function drawInteractionHint(camera) {
   const target=interactionTarget();if(!target) return;

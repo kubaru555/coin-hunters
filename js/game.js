@@ -123,6 +123,12 @@ function updateGame(seconds) {
 
 let previousTime;
 function aktualizujKlatke(time) {
+  if (multiplayer.active) {
+    multiplayer.render(time, Math.min((time - (previousTime ?? time)) / 1000, 0.05));
+    previousTime = time;
+    requestAnimationFrame(aktualizujKlatke);
+    return;
+  }
   if (previousTime !== undefined) updateGame(Math.min((time - previousTime) / 1000, 0.05));
   previousTime = time;
   updateInterface();
@@ -130,5 +136,4 @@ function aktualizujKlatke(time) {
   requestAnimationFrame(aktualizujKlatke);
 }
 
-updateInterface();
 requestAnimationFrame(aktualizujKlatke);

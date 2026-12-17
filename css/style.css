@@ -34,6 +34,36 @@ h1 {
 
 [hidden] { display: none !important; }
 
+.mode-picker, .room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.mode-picker { margin: 0.8rem 0; }
+.mode-picker button[aria-pressed="false"] { background: #233832; color: #ffe593; }
+.room-panel { background: #172a2c; border: 1px solid #54706a; padding: 1rem; border-radius: 0.75rem; }
+.room-panel h2 { margin: 0 0 0.6rem; }
+.room-actions label { display: grid; gap: 0.25rem; }
+.room-actions input, .room-actions select {
+  max-width: 100%;
+  min-height: 2.4rem;
+  padding: 0.35rem;
+  border: 1px solid #79988a;
+  border-radius: 0.4rem;
+  background: #111b22;
+  color: #f7f0dd;
+  font: inherit;
+}
+.room-list { list-style: none; padding: 0; margin: 0.75rem 0; }
+.room-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
+#room-members { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.25rem 1rem; }
+.room-list span, #room-title, #room-chat-log { overflow-wrap: anywhere; }
+#room-chat summary { cursor: pointer; margin-bottom: 0.5rem; }
+#room-chat-log { max-height: 9rem; overflow: auto; margin: 0; }
+#room-status { color: #ffe593; }
+
 button {
   border: 1px solid #ffd16d;
   border-radius: 0.5rem;

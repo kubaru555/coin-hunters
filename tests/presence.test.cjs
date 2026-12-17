@@ -36,10 +36,10 @@ function nextList(client) {
 test('public files and matching Socket.IO client are served; private paths stay inaccessible', async t => {
   const { url } = await setup(t);
   assert.deepEqual(await (await fetch(`${url}/health`)).json(), { status: 'ok' });
-  for (const file of ['/', '/index.html', '/css/style.css', '/js/presence.js', '/socket.io/socket.io.js']) {
+  for (const file of ['/', '/index.html', '/css/style.css', '/js/presence.js', '/js/multiplayer.js', '/socket.io/socket.io.js']) {
     assert.equal((await fetch(url + file)).status, 200, file);
   }
-  for (const file of ['/server.cjs', '/package.json', '/package-lock.json', '/render.yaml', '/README.md', '/tests/game.test.cjs', '/.git/config', '/.env', '/node_modules/express/package.json', '/js/../server.cjs']) {
+  for (const file of ['/server.cjs', '/rooms.cjs', '/simulation.cjs', '/package.json', '/package-lock.json', '/render.yaml', '/README.md', '/tests/game.test.cjs', '/.git/config', '/.env', '/node_modules/express/package.json', '/js/../server.cjs']) {
     assert.equal((await fetch(url + file)).status, 404, file);
   }
 });

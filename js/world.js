@@ -37,16 +37,21 @@ for(const b of biomes) {
   }
   for(let i=0;i<140;i++) decorations.push({x:b.x+terrainRandom()*960,y:b.y+terrainRandom()*768,stick:i%3===0});
 }
-let obstacles=[...rocks,...thickets,...trees.map(([x,y])=>({x:x-8,y:y-9,w:16,h:18})),...buildings.flatMap(b=>b.walls)];
+const earthObstacles=[...rocks,...thickets,...trees.map(([x,y])=>({x:x-8,y:y-9,w:16,h:18})),...buildings.flatMap(b=>b.walls)];
 const worlds={
-  earth:{width:1920,height:1536,obstacles,animals:[],chests:[],portal:{x:650,y:200},spawn:{x:680,y:210}},
+  earth:{width:1920,height:1536,obstacles:earthObstacles,animals:[],chests:[],portal:{x:650,y:200},spawn:{x:680,y:210}},
   sky:{width:640,height:384,obstacles:[{x:0,y:0,w:640,h:32},{x:0,y:352,w:640,h:32},{x:0,y:32,w:32,h:320},{x:608,y:32,w:32,h:320}],animals:[],chests:[],portal:{x:120,y:192},spawn:{x:154,y:178}},
 };
+let obstacles = earthObstacles;
 function activeWorld() { return worlds[game.world]; }
 function activateWorld(id) {
   game.world=id; const w=activeWorld();
   worldWidth=w.width; worldHeight=w.height; obstacles=w.obstacles;
 }
+worlds.arena = { width: 960, height: 512, obstacles: [
+  { x: 450, y: 80, w: 60, h: 104 }, { x: 450, y: 328, w: 60, h: 104 },
+  { x: 240, y: 214, w: 64, h: 84 }, { x: 656, y: 214, w: 64, h: 84 },
+], animals: [] };
 // Indeks przestrzenny ogranicza sprawdzanie kolizji do najbliższych przeszkód.
 for (const w of Object.values(worlds)) {
   w.buckets = new Map();
@@ -55,10 +60,13 @@ for (const w of Object.values(worlds)) {
       const key=x+','+y;if(!w.buckets.has(key)) w.buckets.set(key,[]);w.buckets.get(key).push(o);
     }
 }
-function nearbyObstacles(x1,y1,x2=x1,y2=y1,padding=0) {
-  const found=new Set(),w=activeWorld();
+function worldObstacles(w,x1,y1,x2=x1,y2=y1,padding=0) {
+  const found=new Set();
   for(let y=Math.floor((Math.min(y1,y2)-padding)/128);y<=Math.floor((Math.max(y1,y2)+padding)/128);y++)
     for(let x=Math.floor((Math.min(x1,x2)-padding)/128);x<=Math.floor((Math.max(x1,x2)+padding)/128);x++)
       for(const o of w.buckets.get(x+','+y)||[]) found.add(o);
   return [...found];
 }
+
+function nearbyObstacles(...coordinates) { return worldObstacles(activeWorld(), ...coordinates); }
+if (typeof module !== "undefined" && module.exports) module.exports = { worlds, houses, cabin, insideBuilding, worldObstacles };

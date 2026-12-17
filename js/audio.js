@@ -96,18 +96,18 @@ const gameAudio = (() => {
           resuming = undefined;
           const next = pending;
           pending = undefined;
-          if (context.state === 'running' && next) play(next.name, next.weapon);
+          if (context.state === 'running' && next) play(next.name, next.weapon, next.online);
           return context.state === 'running';
         }).catch(() => { resuming = undefined; unavailable(); return false; });
       }
       return resuming;
     } catch { unavailable(); return Promise.resolve(false); }
   }
-  function play(name, weapon = 0) {
-    if (!available || muted || volume === 0 || document.hidden || game.paused || !effects[name] || !context) return false;
+  function play(name, weapon = 0, online = false) {
+    if (!available || muted || volume === 0 || document.hidden || (!online && game.paused) || !effects[name] || !context) return false;
     if (context.state !== 'running') {
       // Tylko ostatni sygnał podczas odblokowywania, nigdy kolejka zaległych zdarzeń.
-      if (resuming && (!['won', 'lost'].includes(pending?.name) || ['won', 'lost'].includes(name))) pending = { name, weapon };
+      if (resuming && (!['won', 'lost'].includes(pending?.name) || ['won', 'lost'].includes(name))) pending = { name, weapon, online };
       return false;
     }
     const now = context.currentTime;

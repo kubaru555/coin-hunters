@@ -1,10 +1,9 @@
 # 🪙 Coin Hunters — AI Game Lab
 
-## Aktualna wersja: backend i gracze online
+## Aktualna wersja — solo i multiplayer
 
-Gra wymaga teraz serwera **Node.js 24**. Wspólna lista obecności działa przez
-Express i Socket.IO, a rozgrywka nadal jest jednoosobowa: każdy ma własne fale,
-zombie, zdrowie, monety i zakupy. Gracze nie widzą jeszcze innych postaci na mapie.
+Gra wymaga serwera **Node.js 24**. Wspólne pokoje i lista obecności działają
+przez Express i Socket.IO.
 
 ### Uruchomienie lokalne
 
@@ -13,22 +12,42 @@ npm ci
 npm start
 ```
 
-Otwórz `http://localhost:3000`, wybierz postać, wpisz nick (1–24 znaki) i kliknij
-**Dołącz**. Dopiero potwierdzone dołączenie odblokowuje **Rozpocznij grę**.
-Panel **Gracze online** pokazuje nicki i postacie wszystkich połączonych sesji,
-także przed rozpoczęciem gry. Każda karta przeglądarki to osobna sesja;
-nicki mogą się powtarzać. Własną sesję oznacza dopisek **(Ty)**.
+Otwórz `http://localhost:3000`, wpisz pseudonim (1–24 znaki) i kliknij **Dołącz**.
+Wybierz **Solo** albo **Multiplayer**. Aby przetestować wspólną grę lokalnie,
+otwórz drugą kartę lub okno i dołącz do tego samego pokoju pod innym nickiem.
 
-Zmiana postaci przed grą aktualizuje listę. Po rozpoczęciu rozgrywki wybór jest
-zablokowany jak dotychczas. Odłączenie internetu nie przerywa rozpoczętej gry,
-ale czyści listę i blokuje rozpoczęcie nowej do czasu powrotu połączenia.
-Klient automatycznie dołącza ponownie z zatwierdzonym nickiem i aktualną postacią.
-Zamknięcie karty usuwa sesję po wykryciu rozłączenia przez serwer, niekoniecznie natychmiast.
-Nicki nie są trwale zapisywane; po odświeżeniu trzeba ponownie dołączyć.
+### Gra z innymi
 
-Otwarcie `index.html` bezpośrednio, sam statyczny podgląd HTTP i GitHub Pages
-nie zapewniają backendu. Pokazują komunikat o wymaganym serwerze i blokują start.
-Poniższe materiały kursowe opisują również wcześniejszą wersję statyczną.
+W zakładce **Multiplayer** utwórz pokój lub wybierz go z listy. Lista pokazuje
+tryb, etap i zajęte miejsca (maksymalnie 8). W poczekalni wybierz postać i
+kliknij **Gotowy**. Start następuje, gdy wszyscy zgłoszą gotowość. Gospodarz
+w poczekalni może zmienić tryb lub usunąć gracza. Po jego wyjściu funkcję
+przejmuje osoba najdłużej obecna w pokoju.
+
+- **Kooperacja:** pokonajcie razem pięć fal po 6, 8, 10, 12 i 14 zombie.
+  Przytrzymaj **E** przez 3 sekundy blisko pokonanego kolegi, żeby go uratować.
+  Jest na to 30 sekund. Jeśli wszyscy padną, przegrywacie. Monety i zakupy
+  należą do zbierającego. Między falami korzystajcie ze sklepu i portalu.
+  Wróćcie na ziemię i zgłoście gotowość do następnej fali. Gracze dołączający
+  w trakcie walki obserwują do końca fali.
+- **Zwiedzanie:** odkrywajcie ziemię i niebo bez zombie i limitu czasu.
+  Skrzynie otwiera się raz na pokój, ich nagrodę dostaje otwierający.
+  Portal działa cały czas, a sklep jest zawsze czynny.
+- **Czerwoni kontra niebiescy:** do startu potrzeba co najmniej 2 osób.
+  Serwer losuje możliwie równe drużyny. Każdy ma 5 serc i miotacz groszku.
+  Wygrywa ostatnia drużyna przy życiu. Po 5 minutach meczu obie walczące
+  drużyny remisują. Pokonani i nowi gracze obserwują do rewanżu.
+
+**Komunikaty** służą do wysyłania gotowych wiadomości do pokoju. **Menu**
+zwalnia sterowanie, a rozgrywka toczy się dalej. Wyjście lub wykrycie rozłączenia
+usuwa gracza i jego postęp z pokoju. Po ponownym połączeniu wybierz pokój z listy.
+W solo pauza zatrzymuje grę, a rozpoczęta rozgrywka działa także po utracie
+połączenia.
+
+Pokoje są publiczne i działają w pamięci jednego procesu. Pusty pokój znika,
+a restart serwera kończy wszystkie rozgrywki. Nicki mogą się powtarzać i nie są
+zapisywane po odświeżeniu. GitHub Pages i otwarcie samego `index.html` bez
+serwera nie obsługują rozgrywek tej wersji.
 
 ### Render Web Service — pierwsze wdrożenie
 
@@ -44,8 +63,8 @@ i bez konfigurowania adresu backendu w przeglądarce.
 3. Sprawdź plan **Free** i zatwierdź utworzenie usługi.
 4. Po udanym wdrożeniu otwórz adres HTTPS pokazany przez Render. Ścieżka
    `/health` powinna zwracać `{"status":"ok"}`.
-5. Na dwóch komputerach w różnych sieciach dołącz przez różne nicki, zmień
-   postać, zamknij jedną kartę i sprawdź aktualizację listy u drugiego gracza.
+5. Na dwóch komputerach w różnych sieciach otwórz jeden pokój, rozpocznij grę
+   i sprawdź wspólny ruch oraz to, że wyjście jednej osoby nie zatrzymuje świata.
 
 Adres Render jest docelowym adresem tej wersji; GitHub Pages nie łączy się
 z zewnętrznym backendem. Publiczne wdrożenie wymaga wykonania powyższych kroków
@@ -53,9 +72,9 @@ na koncie Render i weryfikacji nadanego adresu.
 
 Bezpłatna usługa usypia po 15 minutach bez ruchu; wybudzenie może trwać około minuty.
 Komunikat o łączeniu pozostaje wtedy widoczny, a klient ponawia połączenie.
-Lista obecności działa w pamięci jednego procesu. Restart, deploy lub uśpienie
-usuwa listę; połączeni klienci odtwarzają ją przy ponownym dołączeniu.
-Nie należy skalować usługi na wiele instancji bez współdzielonego stanu obecności.
+Pokoje i lista obecności działają w pamięci jednego procesu. Restart lub deploy
+kończy pokoje; połączeni klienci odtwarzają listę obecności przy ponownym dołączeniu.
+Uruchamiaj usługę jako jedną instancję.
 Informacje o nickach nie są zapisywane w logach aplikacji ani bazie danych.
 Nicki i postacie widzą wszystkie dołączone osoby — używaj pseudonimów.
 
@@ -79,12 +98,12 @@ npm test
 ```
 
 Testy obejmują istniejącą symulację gry, blokadę startu, wpisywanie nicku,
-klienta obecności, ponowne łączenie, wielu klientów Socket.IO, walidację, limity
-wiadomości oraz publiczne i prywatne ścieżki HTTP. Testy automatyczne działają
+klienta obecności, ponowne łączenie, pokoje z maksymalnie ośmioma klientami
+Socket.IO, symulację trzech trybów, walidację, limity i ścieżki HTTP. Testy automatyczne działają
 lokalnie; test dwóch komputerów w różnych sieciach trzeba wykonać po publikacji.
 `GET /health` służy do monitorowania działania usługi; aplikacja nie zapisuje postępów.
 
-## Rozszerzenie: obrona parku przed zombie
+## Solo: obrona parku przed zombie
 
 Obecna wersja zawiera pięć fal zombie, cztery biomy i sześć obrotowych skinów (w tym pingwina i cocker spaniela „Portos król” w koronie), strzelanie,
 zbieranie monet pyskiem i sklep w istniejącej chatce. Uruchom serwer zgodnie
@@ -159,7 +178,7 @@ pauzę, zakupy, pięć fal oraz restart. Wygląd i sterowanie należy też spraw
 w przeglądarce. Lokalny podgląd z backendem: `npm start`,
 następnie `http://localhost:3000`; zatrzymanie serwera: `Ctrl+C`.
 
-Poniżej pozostaje opis projektu edukacyjnego i dalszych planów kursu.
+Poniżej pozostaje opis projektu edukacyjnego oraz materiały kursowe, które opisują także wcześniejszą wersję statyczną.
 
 **Przeglądarkowa gra 2D tworzona podczas zdalnych warsztatów programowania dla dzieci w wieku około 11 lat.**
 
@@ -265,7 +284,7 @@ coin-hunters/
 
 Skrypty są ładowane w kolejności podanej w `index.html` i współdzielą zmienne oraz funkcje. Nie używamy modułów ES, więc gra nadal działa po otwarciu `index.html` bezpośrednio w przeglądarce. Pobierając lub kopiując grę, zachowaj również foldery `css/` i `js/`.
 
-Backend i klient multiplayera zostaną dodane w późniejszym etapie.
+W aktualnej wersji pokoje i symulacja multiplayer działają na serwerze Node.js.
 
 W multiplayerze **serwer rozstrzyga o zbieraniu monet i punktacji**, a przeglądarki pokazują stan gry i wysyłają akcje graczy. To ogranicza rozbieżności i nadużycia.
 
@@ -341,7 +360,7 @@ Projekt zakłada środowisko odpowiednie dla dzieci:
 - [ ] **v0.1:** plansza, ruch postaci i monety.
 - [ ] **v0.2:** kolizje, czas rundy i punktacja.
 - [ ] **v0.3:** bonusy, mapy i proste rozszerzenia tworzone przez dzieci.
-- [ ] **v0.4:** wspólny serwer i prywatne pokoje multiplayer.
+- [x] **v0.4:** wspólny serwer i publiczna lista pokoi multiplayer.
 - [ ] **v1.0:** turniej online i publikacja wspólnej gry.
 
 ## 👩‍🏫 Dla prowadzącego
@@ -357,4 +376,4 @@ Przed każdą lekcją przygotuj:
 
 ---
 
-**Status:** projekt edukacyjny w budowie. Najpierw powstaje grywalna wersja jednoosobowa, później multiplayer. Dokument będzie aktualizowany wraz z postępem kursu.
+**Status:** projekt edukacyjny w budowie. Działają tryby solo i multiplayer.

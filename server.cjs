@@ -3,6 +3,7 @@ const { createServer } = require('node:http');
 const path = require('node:path');
 const { readdirSync } = require('node:fs');
 const { Server } = require('socket.io');
+const { registerRooms } = require('./rooms.cjs');
 
 const skins = new Set(['wolf', 'duck', 'bear', 'dinosaur', 'portos', 'penguin']);
 
@@ -12,6 +13,7 @@ function createGameServer() {
   const httpServer = createServer(app);
   const io = new Server(httpServer, { maxHttpBufferSize: 4096 });
   const players = new Map();
+  const rooms = registerRooms(io);
   // Tylko jawnie publiczne zasoby; nigdy express.static na katalogu repozytorium.
   const publicFiles = ['/index.html', '/css/style.css', ...readdirSync(path.join(__dirname, 'js'))
     .filter(name => /^[a-z]+\.js$/.test(name)).map(name => `/js/${name}`)];
@@ -27,6 +29,7 @@ function createGameServer() {
   }
 
   io.on('connection', socket => {
+    rooms.attach(socket, () => players.get(socket.id));
     let windowStart = Date.now();
     let requests = 0;
     function handle(event, action) {
@@ -51,15 +54,18 @@ function createGameServer() {
         reply({ ok: false, error: 'Nick musi mieć 1–24 znaki, bez znaków sterujących.' });
         return;
       }
+      if (socket.data.roomId) return reply({ ok: false, error: 'Najpierw opuść pokój.' });
       const player = { id: socket.id, nick, skin: payload.skin };
       players.set(socket.id, player);
       socket.join('presence');
       reply({ ok: true, player });
       broadcast();
+      rooms.sendList(socket);
     });
     handle('presence:update', (payload, reply) => {
       const player = players.get(socket.id);
       if (!player) { reply({ ok: false, error: 'Najpierw dołącz przez nick.' }); return; }
+      if (!rooms.updateSkin(socket, payload.skin)) return reply({ ok: false, error: 'Postać można zmienić w poczekalni.' });
       player.skin = payload.skin;
       reply({ ok: true, player });
       broadcast();

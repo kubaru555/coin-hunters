@@ -14,7 +14,10 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     const fresh = !pressedKeys.has(key) && !event.repeat;
     pressedKeys.add(key);
-    if (key === 'e' && fresh) interact();
+    if (key === 'e' && fresh) {
+      if (multiplayer.active) multiplayer.interact();
+      else interact();
+    }
   }
 });
 
@@ -30,6 +33,7 @@ function releaseControls() {
 function pauseGame() {
   gameAudio.stopAll();
   releaseControls();
+  if (multiplayer.active) { multiplayer.release(); return; }
   if (game.stage === 'wave' || game.stage === 'break') game.paused = true;
   updateInterface();
 }
@@ -49,7 +53,7 @@ function updatePointer(event) {
 
 board.addEventListener('pointermove', updatePointer);
 board.addEventListener('pointerdown', (event) => {
-  if (event.button !== 0) return;
+  if (event.button !== 0 || (multiplayer.active && !multiplayer.canControl())) return;
   gameAudio.unlock();
   event.preventDefault();
   updatePointer(event);

@@ -22,6 +22,40 @@
       <p id="presence-status" role="status">Łączenie z serwerem… Dołącz, aby rozpocząć grę.</p>
       <ul id="presence-list" aria-label="Połączeni gracze"></ul>
     </section>
+    <nav class="mode-picker" aria-label="Tryb gry">
+      <button id="solo-mode" type="button" aria-pressed="true">Solo</button>
+      <button id="multi-mode" type="button" aria-pressed="false">Multiplayer</button>
+    </nav>
+    <section id="multiplayer" aria-label="Multiplayer" hidden>
+      <div id="room-browser" class="room-panel">
+        <h2>Publiczne gry</h2>
+        <form id="room-create" class="room-actions">
+          <label>Nazwa pokoju <input id="room-name" maxlength="64" required></label>
+          <label>Tryb <select id="room-mode"></select></label>
+          <button type="submit">Utwórz pokój</button>
+        </form>
+        <ul id="room-list" class="room-list"></ul>
+      </div>
+      <div id="room-panel" class="room-panel" hidden>
+        <h2 id="room-title"></h2>
+        <div class="room-actions">
+          <label id="room-settings" hidden>Tryb <select id="room-setting"></select></label>
+          <label id="room-character" hidden>Postać <select id="room-skin"></select></label>
+          <button id="room-ready" type="button" hidden>Gotowy</button>
+          <button id="room-rematch" type="button" hidden>Wróć do poczekalni</button>
+          <button id="room-camera" type="button" hidden>Następny gracz</button>
+          <button id="room-leave" type="button">Opuść pokój</button>
+        </div>
+        <p id="room-phase"></p>
+        <ul id="room-members" class="room-list"></ul>
+        <details id="room-chat">
+          <summary>Komunikaty</summary>
+          <div id="room-messages" class="room-actions"></div>
+          <ol id="room-chat-log" role="log"></ol>
+        </details>
+      </div>
+      <p id="room-status" role="status"></p>
+    </section>
     <div class="game-toolbar">
       <p id="hud" aria-label="Stan gry"></p>
       <button id="pause-game" type="button" disabled>Pauza</button>
@@ -70,17 +104,24 @@
         </section>
         <button id="main-action" type="button" disabled>Rozpocznij grę</button>
       </section>
+      <section id="room-menu" class="game-overlay" aria-labelledby="room-menu-title" hidden>
+        <h2 id="room-menu-title">Menu gry</h2>
+        <p>Rozgrywka w pokoju trwa dalej.</p>
+        <button id="room-resume" type="button">Wróć do gry</button>
+      </section>
     </div>
     <p id="game-status" role="status">Wybierz zwierzaka i rozpocznij grę.</p>
     <section id="shop" aria-labelledby="shop-title" hidden>
       <h2 id="shop-title">Sklep w chatce</h2>
-      <p>Kup mocniejszą wyrzutnię albo ruszaj dalej z obecną. Możesz wyjść i zebrać pozostałe monety.</p>
+      <p id="shop-help">Kup mocniejszą wyrzutnię albo ruszaj dalej z obecną. Możesz wyjść i zebrać pozostałe monety.</p>
       <div id="shop-items"></div>
       <button id="next-wave" type="button">Rozpocznij następną falę</button>
     </section>
   </main>
 
   <!-- Kolejność skryptów odpowiada ich zależnościom; game.js uruchamia grę. -->
+  <script src="js/rules.js"></script>
+  <script src="js/protocol.js"></script>
   <script src="js/config.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/world.js"></script>
@@ -91,6 +132,7 @@
   <script src="js/presence.js"></script>
   <script src="js/input.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/geometry.js"></script>
   <script src="js/navigation.js"></script>
   <script src="js/enemies.js"></script>
   <script src="js/combat.js"></script>
@@ -99,5 +141,6 @@
   <script src="js/interactions.js"></script>
   <script src="js/waves.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/multiplayer.js"></script>
 </body>
 </html>

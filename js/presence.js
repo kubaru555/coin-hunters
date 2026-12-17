@@ -8,7 +8,16 @@ const presence = (() => {
   const count = document.querySelector('#presence-count');
   const names = Object.fromEntries([...document.querySelectorAll('.skin-option')]
     .map(button => [button.dataset.skin, button.textContent.trim()]));
-  const state = { joined: false, skinChanged: () => syncSkin() };
+  let roomSkin;
+  const desiredSkin = () => roomSkin || selectedButton.dataset.skin;
+  const state = { joined: false, skinChanged: () => syncSkin(),
+    setRoomSkin(skin) { roomSkin = skin; syncSkin(); },
+    get roomSkin() { return desiredSkin(); },
+  };
+  Object.defineProperties(state, {
+    socket: { get: () => socket },
+    skinPending: { get: () => updating || (state.joined && confirmedSkin !== desiredSkin()) },
+  });
   let socket;
   let lastNick = '';
   let confirmedSkin = '';
@@ -32,9 +41,9 @@ const presence = (() => {
   }
   function syncSkin() {
     clearTimeout(retryTimer);
-    if (!state.joined || updating || confirmedSkin === selectedButton.dataset.skin) return;
+    if (!state.joined || updating || confirmedSkin === desiredSkin()) return;
     updating = true;
-    const skin = selectedButton.dataset.skin;
+    const skin = desiredSkin();
     request('presence:update', { skin }, response => {
       updating = false;
       if (!response?.ok) {
@@ -45,15 +54,16 @@ const presence = (() => {
         return;
       }
       confirmedSkin = response.player.skin;
-      refresh(`Połączono jako ${lastNick}. Każdy gra we własnym świecie.`);
+      refresh(`Połączono jako ${lastNick}.`);
       syncSkin();
+      if (typeof multiplayer !== 'undefined') multiplayer.skinSynced();
     });
   }
   function join(nick) {
     if (!socket?.connected || joining) return;
     joining = true;
     refresh('Dołączanie…');
-    request('presence:join', { nick, skin: selectedButton.dataset.skin }, response => {
+    request('presence:join', { nick, skin: desiredSkin() }, response => {
       joining = false;
       if (!response?.ok) {
         refresh(response?.error || 'Nie udało się dołączyć.');
@@ -64,7 +74,7 @@ const presence = (() => {
       nickInput.value = lastNick;
       confirmedSkin = response.player.skin;
       state.joined = true;
-      refresh(`Połączono jako ${lastNick}. Każdy gra we własnym świecie.`);
+      refresh(`Połączono jako ${lastNick}.`);
       syncSkin();
     });
   }
@@ -89,7 +99,7 @@ const presence = (() => {
     count.textContent = '0';
     refresh(message);
   }
-  socket.on('disconnect', () => offline('Utracono połączenie. Ponawiam łączenie… Rozpoczęta gra trwa dalej.'));
+  socket.on('disconnect', () => offline('Utracono połączenie. Ponawiam łączenie…'));
   socket.on('connect_error', () => offline('Brak połączenia z backendem. Ponawiam łączenie… Serwer może się wybudzać.'));
   socket.on('presence:list', players => {
     if (!state.joined) return;
